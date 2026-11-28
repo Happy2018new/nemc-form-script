@@ -8,6 +8,14 @@ if TYPE_CHECKING:
 import time
 from .lib_object import BaseManager
 
+# Reported by Issue #10 and I think this is a mistake of NetEase.
+# Linked to https://github.com/MCNeteaseDevs/SDK-Campaign/issues/370.
+ENABLE_MONKEY_PATCH = True
+if ENABLE_MONKEY_PATCH:
+    time.timezone = -28800
+    time.daylight = 0
+    time.tzname = ("中国标准时间", "中国夏令时")
+
 
 class StructTime:
     """
