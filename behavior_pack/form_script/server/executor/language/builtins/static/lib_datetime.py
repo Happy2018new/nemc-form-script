@@ -170,7 +170,7 @@ class TimeDelta:
             self._deref(ptr) * times
         )
         funcs["datetime_timedelta.divide"] = lambda ptr, divide: self._manager.ref(
-            self._deref(ptr) / divide
+            self._deref(ptr) // divide
         )
         funcs["datetime_timedelta.negative"] = lambda ptr: self._manager.ref(
             -self._deref(ptr)
