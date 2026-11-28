@@ -224,11 +224,15 @@ class Block:
             )
         )
         funcs["block.SetSignTextStyle"] = (
-            lambda pos_ptr, dimension_id, color, lighting, side=0: self._manager.ref(
+            lambda pos_ptr, dimension_id, color_ptr, lighting, side=0: self._manager.ref(
                 GetEngineCompFactory()
                 .CreateBlockEntity(GetLevelId())
                 .SetSignTextStyle(
-                    self._manager.deref(pos_ptr), dimension_id, color, lighting, side
+                    self._manager.deref(pos_ptr),
+                    dimension_id,
+                    self._manager.deref(color_ptr),
+                    lighting,
+                    side,
                 )
             )
         )
