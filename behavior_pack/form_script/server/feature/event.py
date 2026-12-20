@@ -90,7 +90,7 @@ class SingleEventProcesser:
                         current = args.get("message", "")
                         if not isinstance(current, str):
                             args["message"] = message
-                        if current != message:
+                        elif current != message:
                             args["message"] = filter_sentence(current)
 
                     if args.get("cancel", False):
