@@ -5,7 +5,7 @@ TYPE_CHECKING = False
 if TYPE_CHECKING:
     from typing import Any, Callable
 
-import json
+from ......text import TEXT_TYPE, native_str, quote_string, unicode_text
 
 
 class GameInteract:
@@ -304,7 +304,7 @@ class BuiltInFunction:
         Returns:
             str: value 对应的字符串表示
         """
-        return str(value)
+        return str(native_str(value))
 
     def get_func(
         self, func_name
@@ -323,6 +323,7 @@ class BuiltInFunction:
             Callable[..., int | bool | float | str]:
                 func_name 对应的内建函数
         """
+        func_name = native_str(func_name)
         if func_name == "int":
             return self._int
         if func_name == "bool":
@@ -337,8 +338,14 @@ class BuiltInFunction:
         if func_name in self.dynamic:
             return self.dynamic[func_name]
 
+        # The caller may register functions directly in either dictionary
+        if TEXT_TYPE is not str:
+            name = unicode_text(func_name)
+            if name in self.static:
+                return self.static[name]
+            if name in self.dynamic:
+                return self.dynamic[name]
+
         raise Exception(
-            "get_func: Unknown function {} is called".format(
-                json.dumps(func_name, ensure_ascii=False)
-            )
+            "get_func: Unknown function {} is called".format(quote_string(func_name))
         )

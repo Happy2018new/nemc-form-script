@@ -6,12 +6,12 @@ if TYPE_CHECKING:
     from typing import Any, Callable
     from mod.server.extraServerApi import ServerSystem
 
-import json
 import threading
 from mod.server.extraServerApi import GetEngineCompFactory, GetPlayerList
 from .form_depends.define import FormalWithCallback, FormRefProcesser
 from .form_depends.generator import generate_any_form
 from ..utils import disconnect_player
+from ...text import error_message, quote_string
 from ..executor.executor import GameCodeExecutor
 from ..storage.form import FORM_TYPE_LONG, FORM_TYPE_MODAL, FormStorage
 from ..storage.form_struct.long import (
@@ -215,7 +215,7 @@ class FormFeature:
                 if storage_form is None:
                     raise Exception(
                         "send_modal_form_request: Form {} not found".format(
-                            json.dumps(form_name, ensure_ascii=False)
+                            quote_string(form_name)
                         )
                     )
                 with self.executor.get_locker():
@@ -369,7 +369,7 @@ class FormFeature:
                             executor=player_id,
                             dimension=dimension,
                             position=position,
-                            var_maps={"error": str(e)},
+                            var_maps={"error": error_message(e)},
                             require_return=False,
                         )
                     except Exception:
@@ -459,7 +459,7 @@ class FormFeature:
             if form_type is None:
                 raise Exception(
                     "list_long_form_element_type: Form {} not found".format(
-                        json.dumps(form_name, ensure_ascii=False)
+                        quote_string(form_name)
                     )
                 )
             if form_type != FORM_TYPE_LONG:
@@ -512,7 +512,7 @@ class FormFeature:
             if form_type is None:
                 raise Exception(
                     "list_long_form_button_icon_type: Form {} not found".format(
-                        json.dumps(form_name, ensure_ascii=False)
+                        quote_string(form_name)
                     )
                 )
             if form_type != FORM_TYPE_LONG:
@@ -561,7 +561,7 @@ class FormFeature:
             if form_type is None:
                 raise Exception(
                     "list_modal_form_element_type: Form {} not found".format(
-                        json.dumps(form_name, ensure_ascii=False)
+                        quote_string(form_name)
                     )
                 )
             if form_type != FORM_TYPE_MODAL:
@@ -617,9 +617,7 @@ class FormFeature:
             if form_type is not None:
                 return form_type
             raise Exception(
-                "custom_form_type: Form {} not found".format(
-                    json.dumps(form_name, ensure_ascii=False)
-                )
+                "custom_form_type: Form {} not found".format(quote_string(form_name))
             )
 
     def long_form_element_type(self, form_name, index):  # type: (str, int) -> int
@@ -651,7 +649,7 @@ class FormFeature:
             if form_type is None:
                 raise Exception(
                     "long_form_element_type: Form {} not found".format(
-                        json.dumps(form_name, ensure_ascii=False)
+                        quote_string(form_name)
                     )
                 )
             if form_type != FORM_TYPE_LONG:
@@ -710,7 +708,7 @@ class FormFeature:
             if form_type is None:
                 raise Exception(
                     "long_form_button_icon_type: Form {} not found".format(
-                        json.dumps(form_name, ensure_ascii=False)
+                        quote_string(form_name)
                     )
                 )
             if form_type != FORM_TYPE_LONG:
@@ -771,7 +769,7 @@ class FormFeature:
             if form_type is None:
                 raise Exception(
                     "modal_form_element_type: Form {} not found".format(
-                        json.dumps(form_name, ensure_ascii=False)
+                        quote_string(form_name)
                     )
                 )
             if form_type != FORM_TYPE_MODAL:
@@ -830,7 +828,7 @@ class FormFeature:
             if form_type is None:
                 raise Exception(
                     "modal_form_length: Form {} not found".format(
-                        json.dumps(form_name, ensure_ascii=False)
+                        quote_string(form_name)
                     )
                 )
             if form_type != FORM_TYPE_MODAL:
@@ -864,7 +862,7 @@ class FormFeature:
             if form_type is None:
                 raise Exception(
                     "long_form_length: Form {} not found".format(
-                        json.dumps(form_name, ensure_ascii=False)
+                        quote_string(form_name)
                     )
                 )
             if form_type != FORM_TYPE_LONG:
@@ -903,9 +901,7 @@ class FormFeature:
             form_type = self.storage.form_type(form_name)
             if form_type is None:
                 raise Exception(
-                    "dropdown_length: Form {} not found".format(
-                        json.dumps(form_name, ensure_ascii=False)
-                    )
+                    "dropdown_length: Form {} not found".format(quote_string(form_name))
                 )
             if form_type != FORM_TYPE_MODAL:
                 raise Exception("dropdown_length: Target form is not a modal form")
@@ -958,7 +954,7 @@ class FormFeature:
             if form_type is None:
                 raise Exception(
                     "step_slider_length: Form {} not found".format(
-                        json.dumps(form_name, ensure_ascii=False)
+                        quote_string(form_name)
                     )
                 )
             if form_type != FORM_TYPE_MODAL:

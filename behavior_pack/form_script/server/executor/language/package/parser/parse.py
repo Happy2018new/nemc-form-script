@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 from __future__ import division
 
+from ......text import error_message, native_str, unicode_text
 from .expression.combine import ExpressionCombine
 from .expression.define import (
     CONTEXT_PARSE_ASSIGN,
@@ -72,12 +73,13 @@ class CodeParser:
                 如果源代码在初始化阶段（分词阶段）出现错误，
                 则抛出相应的错误
         """
-        self.code = code + "\n"
-        sentence = Sentence(StringReader(self.code))
+        reader = StringReader(code + "\n")
+        self.code = reader.buffer()
+        sentence = Sentence(reader)
 
         ptr1, ptr2, err = sentence.parse_all()
         if err is not None:
-            self._fast_normal_panic(ptr1, ptr2, str(err))
+            self._fast_normal_panic(ptr1, ptr2, error_message(err))
             raise Exception("unreachable")
 
         self.reader = SentenceReader(sentence.tokens)
@@ -97,28 +99,27 @@ class CodeParser:
                 返回 self.code[ptr1:ptr2] 及其附近的源代码，
                 其中特别突出了 ptr1 到 ptr2 中的部分，用于调试和定位问题
         """
-        code = ""
-        left_overflow = False
-        right_overflow = False
-        if True:
-            # Part that before the problem
-            if ptr1 - 30 > 0:
-                code += "...\n"
-                code += self.code[ptr1 - 30 : ptr1]
-                left_overflow = True
-            else:
-                code += self.code[:ptr1]
-            # Problem part
-            code += ">>"
-            code += self.code[ptr1:ptr2]
-            code += "<<"
-            # Part that after the problem
-            if ptr2 + 30 < len(self.code):
-                code += self.code[ptr2 : ptr2 + 30]
-                code += "\n..."
-                right_overflow = True
-            else:
-                code += self.code[ptr2:]
+        # Convert byte offsets to text before trimming the surrounding code
+        left = unicode_text(self.code[:ptr1])
+        right = unicode_text(self.code[ptr2:])
+        start = max(0, len(left) - 30)
+        end = min(len(right), 30)
+
+        # Keep surrogate pairs together on narrow Python 2 builds
+        if start > 0 and 0xDC00 <= ord(left[start]) <= 0xDFFF:
+            start -= 1
+        if end < len(right) and 0xD800 <= ord(right[end - 1]) <= 0xDBFF:
+            end += 1
+
+        left_overflow = start > 0
+        right_overflow = end < len(right)
+        code = "{}>>{}<<{}".format(
+            native_str(left[start:]), self.code[ptr1:ptr2], native_str(right[:end])
+        )
+        if left_overflow:
+            code = "...\n" + code
+        if right_overflow:
+            code += "\n..."
 
         blocks = code.split("\n")
         states = [True] * len(blocks)
@@ -412,7 +413,7 @@ class CodeParser:
                 self.reader.unread()
         except Exception as e:
             if panic:
-                self._fast_sentence_panic(ptr, self.reader.pointer(), str(e))
+                self._fast_sentence_panic(ptr, self.reader.pointer(), error_message(e))
                 raise Exception("unreachable")
             else:
                 raise e
@@ -630,7 +631,9 @@ class CodeParser:
             elif further[0].token_id == TOKEN_ID_SEPSEPARATE:
                 continue
             else:
-                self._fast_sentence_panic(further[1], further[2], str(further[3]))
+                self._fast_sentence_panic(
+                    further[1], further[2], error_message(further[3])
+                )
                 raise Exception("unreachable")
 
             self._validate_next_line(sub_ptr, False)
@@ -697,7 +700,9 @@ class CodeParser:
             elif further[0].token_id == TOKEN_ID_SEPSEPARATE:
                 continue
             else:
-                self._fast_sentence_panic(further[1], further[2], str(further[3]))
+                self._fast_sentence_panic(
+                    further[1], further[2], error_message(further[3])
+                )
                 raise Exception("unreachable")
 
         return OpcodeForLoop(
@@ -738,7 +743,7 @@ class CodeParser:
             if further[0].token_id == TOKEN_ID_SEPSEPARATE:
                 continue
 
-            self._fast_sentence_panic(further[1], further[2], str(further[3]))
+            self._fast_sentence_panic(further[1], further[2], error_message(further[3]))
             raise Exception("unreachable")
 
         return self

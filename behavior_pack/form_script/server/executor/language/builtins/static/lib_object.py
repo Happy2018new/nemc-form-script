@@ -9,6 +9,7 @@ import random
 import uuid
 import time
 import datetime
+from ......text import TEXT_TYPE, native_data, native_str
 
 MIN_INT32 = -(2**31)
 MAX_INT32 = 2**31 - 1
@@ -80,8 +81,22 @@ class BaseManager:
             int: 被注册对象分配得到的指针
         """
         ptr = self._make_ptr()
-        self._mapping[ptr] = obj
+        self._mapping[ptr] = native_str(obj)
         return ptr
+
+    def ref_data(self, data):  # type: (Any) -> int
+        """
+        ref_data 将引擎返回的数据注册到引用中。
+        由于数据中可能包含以 unicode 字符串为键的字典，
+        因此在注册前会先对其中的字符串进行转换
+
+        Args:
+            data (Any): 从引擎取得的数据
+
+        Returns:
+            int: 转换后所得对象的指针
+        """
+        return self.ref(native_data(data))
 
     def can_deref(self, ptr):  # type: (int) -> bool
         """
@@ -100,16 +115,7 @@ class BaseManager:
         if ptr not in self._mapping:
             raise Exception("can_deref: Invalid address or nil pointer dereference")
 
-        obj = self._mapping[ptr]
-        if isinstance(obj, (int, bool, float, str)):
-            return True
-        try:
-            if isinstance(obj, unicode):  # type: ignore
-                return True
-        except Exception:
-            pass
-
-        return False
+        return isinstance(self._mapping[ptr], (int, bool, float, str))
 
     def deref(self, ptr, internal=True):  # type: (int, bool) -> Any
         """deref 将 ptr 指向的对象解引用
@@ -140,12 +146,6 @@ class BaseManager:
         obj = self._mapping[ptr]
         if internal or isinstance(obj, (int, bool, float, str)):
             return obj
-        try:
-            if isinstance(obj, unicode):  # type: ignore
-                return obj
-        except Exception:
-            pass
-
         raise Exception("deref: Target object cannot be dereferenced")
 
     def current(self):  # type: () -> set[int]
@@ -302,7 +302,7 @@ class BaseManager:
             return RAW_TYPE_INT
         if isinstance(obj, float):
             return RAW_TYPE_FLOAT
-        if isinstance(obj, str):
+        if isinstance(obj, (str, TEXT_TYPE)):
             return RAW_TYPE_STR
 
     def ref_type(self, ptr):  # type: (int) -> int
@@ -370,12 +370,6 @@ class BaseManager:
             return REF_TYPE_TUPLE
         if isinstance(obj, set):
             return REF_TYPE_SET
-
-        try:
-            if isinstance(obj, unicode):  # type: ignore
-                return REF_TYPE_STR
-        except Exception:
-            pass
 
         return REF_TYPE_UNKNOWN
 

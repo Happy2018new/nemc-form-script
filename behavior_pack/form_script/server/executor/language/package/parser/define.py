@@ -5,7 +5,7 @@ TYPE_CHECKING = False
 if TYPE_CHECKING:
     from typing import Any
 
-import json
+from ......text import native_str, quote_string
 from .expression.combine import ExpressionCombine
 
 OPCODE_ASSIGN = 0
@@ -64,7 +64,7 @@ class ConditionCodeBlock:
                 不包括条件本身。默认值为空列表
         """
         self.condition = condition
-        self.state_line = state_line
+        self.state_line = native_str(state_line)
         self.code_block = code_block if len(code_block) > 0 else []
 
     def __repr__(self):  # type: () -> str
@@ -75,7 +75,7 @@ class ConditionCodeBlock:
         """
         return "ConditionCodeBlock(condition={}, line={}, code_block={})".format(
             self.condition,
-            json.dumps(self.state_line, ensure_ascii=False),
+            quote_string(self.state_line),
             self.code_block,
         )
 
@@ -110,9 +110,9 @@ class ForLoopCodeBlock:
                 该循环所包含的所有代码。
                 默认值为空列表
         """
-        self.variable = variable
+        self.variable = native_str(variable)
         self.repeat_times = repeat_times
-        self.state_line = state_line
+        self.state_line = native_str(state_line)
         self.code_block = code_block if len(code_block) > 0 else []
 
     def __repr__(self):  # type: () -> str
@@ -122,9 +122,9 @@ class ForLoopCodeBlock:
             str: 该循环代码块的字符串表示
         """
         return "ForLoopCodeBlock(variable={}, repeat_times={}, state_line={}, code_block={})".format(
-            json.dumps(self.variable, ensure_ascii=False),
+            quote_string(self.variable),
             self.repeat_times,
-            json.dumps(self.state_line, ensure_ascii=False),
+            quote_string(self.state_line),
             self.code_block,
         )
 
@@ -152,8 +152,8 @@ class OpcodeBase:
                 默认值为空字符串
         """
         self.opcode_id = opcode_id
-        self.opcode_payload = opcode_payload
-        self.origin_line = origin_line
+        self.opcode_payload = native_str(opcode_payload)
+        self.origin_line = native_str(origin_line)
 
     def __repr__(self):  # type: () -> str
         """返回该操作码的字符串表示
@@ -166,9 +166,7 @@ class OpcodeBase:
         )
         if self.opcode_payload is not None:
             prefix += ", payload={}".format(self.opcode_payload)
-        return prefix + ", line={})".format(
-            json.dumps(self.origin_line, ensure_ascii=False)
-        )
+        return prefix + ", line={})".format(quote_string(self.origin_line))
 
 
 class OpcodeAssign(OpcodeBase):

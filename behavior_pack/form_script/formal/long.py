@@ -6,6 +6,7 @@ if TYPE_CHECKING:
     from typing import Any
 
 from .base import Marshaler, BaseForm
+from ..text import native_str
 
 
 class LongFormIcon(Marshaler):
@@ -88,7 +89,7 @@ class LongFormIconPathImage(LongFormIcon):
         if not isinstance(data, dict):
             return self
 
-        data = data.get("data", "")
+        data = native_str(data.get("data", ""))
         if isinstance(data, str):
             self.image_path = data
         return self
@@ -134,7 +135,7 @@ class LongFormIconURLImage(LongFormIcon):
         if not isinstance(data, dict):
             return self
 
-        data = data.get("data", "")
+        data = native_str(data.get("data", ""))
         if isinstance(data, str):
             self.image_url = data
         return self
@@ -205,7 +206,7 @@ class LongFormButton(LongFormElement):
         if not isinstance(data, dict):
             return self
 
-        text = data.get("text", "")
+        text = native_str(data.get("text", ""))
         if isinstance(text, str):
             self.text = text
 
@@ -215,7 +216,7 @@ class LongFormButton(LongFormElement):
         if len(image) == 0:
             return self
 
-        image_type = image.get("type", "")
+        image_type = native_str(image.get("type", ""))
         if not isinstance(image_type, str):
             return self
         if image_type == "path":
@@ -265,7 +266,7 @@ class LongFormLabel(LongFormElement):
         if not isinstance(data, dict):
             return self
 
-        text = data.get("text", "")
+        text = native_str(data.get("text", ""))
         if isinstance(text, str):
             self.text = text
         return self
@@ -310,7 +311,7 @@ class LongFormHeader(LongFormElement):
         if not isinstance(data, dict):
             return self
 
-        text = data.get("text", "")
+        text = native_str(data.get("text", ""))
         if isinstance(text, str):
             self.text = text
         return self
@@ -418,8 +419,8 @@ class LongForm(BaseForm):
         if not isinstance(data, dict):
             return self
 
-        title = data.get("title", "")
-        content = data.get("content", "")
+        title = native_str(data.get("title", ""))
+        content = native_str(data.get("content", ""))
 
         if isinstance(title, str):
             self.title = title
@@ -439,7 +440,7 @@ class LongForm(BaseForm):
             if not isinstance(i, dict):
                 continue
 
-            element_type = i.get("type", "")
+            element_type = native_str(i.get("type", ""))
             if not isinstance(element_type, str):
                 continue
             if len(element_type) == 0:

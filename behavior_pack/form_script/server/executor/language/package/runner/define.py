@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 from __future__ import division
 
+from ......text import native_str
+
 BYTECODE_LOAD_CONST = 0  # (0, CONST)
 BYTECODE_LOAD_VALUE = 1  # (1, VAR_INDEX)
 BYTECODE_STORE_VALUE = 2  # (2, VAR_INDEX)
@@ -120,6 +122,7 @@ class VariableMapping:
                 如果 readonly 为假，则将在变量不存在时创建索引并返回它；
                 否则 readonly 为真，则若给出的变量不存在，那么返回 None
         """
+        varname = native_str(varname)
         if varname in self._name_to_index:
             return self._name_to_index[varname]
 

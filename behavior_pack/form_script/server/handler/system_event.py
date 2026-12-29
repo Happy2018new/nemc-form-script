@@ -5,7 +5,7 @@ TYPE_CHECKING = False
 if TYPE_CHECKING:
     from typing import Any
 
-import json
+from ...text import error_message, native_data, quote_string
 from ..feature.event import EventFeature
 from ..storage.event import EventStorage
 
@@ -45,7 +45,7 @@ class SystemEventHandler:
                 CustomCommandTriggerServerEvent 传入的字典参数
         """
         variant = args["variant"]  # type: int
-        cmdargs = args["args"]  # type: list[dict[str, Any]]
+        cmdargs = native_data(args["args"])  # type: list[dict[str, Any]]
 
         try:
             if variant == SUB_COMMAND_TYPE_DESTROY:
@@ -58,7 +58,7 @@ class SystemEventHandler:
                 args["return_msg_key"] = self.handle_query(cmdargs)
         except Exception as e:
             args["return_failed"] = True
-            args["return_msg_key"] = str(e)
+            args["return_msg_key"] = error_message(e)
 
     def handle_destroy(self, args):  # type: (list[dict[str, Any]]) -> str
         """handle_destroy 处理 destroy 子命令
@@ -78,9 +78,7 @@ class SystemEventHandler:
         func_name = args[1]["value"]  # type: str
 
         _ = self.feature.destroy(func_name)
-        return "已成功移除名为 {} 的事件函数".format(
-            json.dumps(func_name, ensure_ascii=False)
-        )
+        return "已成功移除名为 {} 的事件函数".format(quote_string(func_name))
 
     def handle_list(self, args):  # type: (list[dict[str, Any]]) -> str
         """handle_list 处理 list 子命令
@@ -143,8 +141,8 @@ class SystemEventHandler:
         _ = self.feature.listen(event_name, func_name, func_code, on_code_err)
 
         return "已成功将事件函数 {} 侦听在事件 {} 上".format(
-            json.dumps(func_name, ensure_ascii=False),
-            json.dumps(event_name, ensure_ascii=False),
+            quote_string(func_name),
+            quote_string(event_name),
         )
 
     def handle_query(self, args):  # type: (list[dict[str, Any]]) -> str
@@ -163,10 +161,8 @@ class SystemEventHandler:
         with self.storage.get_locker():
             event_name = self.storage.event_name(func_name)
             if event_name is None:
-                return "名为 {} 的事件函数不存在".format(
-                    json.dumps(func_name, ensure_ascii=False)
-                )
+                return "名为 {} 的事件函数不存在".format(quote_string(func_name))
             return "名为 {} 的事件函数侦听在事件 {} 上".format(
-                json.dumps(func_name, ensure_ascii=False),
-                json.dumps(event_name, ensure_ascii=False),
+                quote_string(func_name),
+                quote_string(event_name),
             )

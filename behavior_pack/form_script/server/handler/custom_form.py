@@ -5,7 +5,7 @@ TYPE_CHECKING = False
 if TYPE_CHECKING:
     from typing import Any
 
-import json
+from ...text import error_message, native_data, quote_string
 from ..feature.form import FormFeature
 from ..storage.base import StringWithHash
 from ..storage.form import (
@@ -84,7 +84,7 @@ class CustomFormHandler:
                 CustomCommandTriggerServerEvent 传入的字典参数
         """
         variant = args["variant"]  # type: int
-        cmdargs = args["args"]  # type: list[dict[str, Any]]
+        cmdargs = native_data(args["args"])  # type: list[dict[str, Any]]
         dimension = args["origin"]["dimension"]  # type: int
 
         try:
@@ -108,7 +108,7 @@ class CustomFormHandler:
                 args["return_msg_key"] = self.handle_close(cmdargs)
         except Exception as e:
             args["return_failed"] = True
-            args["return_msg_key"] = str(e)
+            args["return_msg_key"] = error_message(e)
 
     def handle_add(self, args):  # type: (list[dict[str, Any]]) -> str
         """handle_add 处理 add 子命令
@@ -134,9 +134,7 @@ class CustomFormHandler:
                 raise Exception("表单名称不得为空")
             if self.storage.form_type(form_name) is not None:
                 raise Exception(
-                    "名为 {} 的表单已经存在".format(
-                        json.dumps(form_name, ensure_ascii=False)
-                    )
+                    "名为 {} 的表单已经存在".format(quote_string(form_name))
                 )
 
             if form_type == FORM_RAW_TYPE_LONG:
@@ -173,9 +171,7 @@ class CustomFormHandler:
                 )
                 _ = self.storage.cache_form(form_name, real_form)
 
-            return "已成功创建名为 {} 的表单".format(
-                json.dumps(form_name, ensure_ascii=False)
-            )
+            return "已成功创建名为 {} 的表单".format(quote_string(form_name))
 
     def handle_list(self, args):  # type: (list[dict[str, Any]]) -> str
         """handle_list 处理 list 子命令
@@ -192,9 +188,7 @@ class CustomFormHandler:
 
         resp = self.feature.list_form(form_name)
         if resp is None:
-            return "没有找到名为 {} 的表单".format(
-                json.dumps(form_name, ensure_ascii=False)
-            )
+            return "没有找到名为 {} 的表单".format(quote_string(form_name))
 
         if isinstance(resp, dict):
             if len(resp) == 0:
@@ -210,9 +204,7 @@ class CustomFormHandler:
                     result += "模态表单"
             return result
 
-        result = "名为 {} 的表单的类型为".format(
-            json.dumps(form_name, ensure_ascii=False)
-        )
+        result = "名为 {} 的表单的类型为".format(quote_string(form_name))
         if resp == FORM_STORAGE_TYPE_LONG:
             result += "长表单"
         elif resp == FORM_STORAGE_TYPE_POPUP:
@@ -249,7 +241,7 @@ class CustomFormHandler:
             form = self.storage.get_form(name)
             if form is None:
                 raise Exception(
-                    "名为 {} 的表单不存在".format(json.dumps(name, ensure_ascii=False))
+                    "名为 {} 的表单不存在".format(quote_string(name))
                 )
 
             real_code = StringWithHash(code)
@@ -268,7 +260,7 @@ class CustomFormHandler:
                 form.oncanerr = real_onerror
 
             return "已成功为表单 {} 设置当其被玩家关闭时应执行的代码".format(
-                json.dumps(name, ensure_ascii=False)
+                quote_string(name)
             )
 
     def handle_on_submit(self, args):  # type: (list[dict[str, Any]]) -> str
@@ -299,7 +291,7 @@ class CustomFormHandler:
             form = self.storage.get_form(name)
             if form is None:
                 raise Exception(
-                    "名为 {} 的表单不存在".format(json.dumps(name, ensure_ascii=False))
+                    "名为 {} 的表单不存在".format(quote_string(name))
                 )
 
             real_code = StringWithHash(code)
@@ -318,7 +310,7 @@ class CustomFormHandler:
                 form.onsuberr = real_onerror
 
             return "已成功为表单 {} 设置当其被玩家提交时应执行的代码".format(
-                json.dumps(name, ensure_ascii=False)
+                quote_string(name)
             )
 
     def handle_remove(self, args):  # type: (list[dict[str, Any]]) -> str
@@ -341,14 +333,10 @@ class CustomFormHandler:
         with self.storage.get_locker():
             if self.storage.form_type(form_name) is None:
                 raise Exception(
-                    "名为 {} 的表单不存在".format(
-                        json.dumps(form_name, ensure_ascii=False)
-                    )
+                    "名为 {} 的表单不存在".format(quote_string(form_name))
                 )
             _ = self.storage.remove_form(form_name)
-            return "已成功移除名为 {} 的表单".format(
-                json.dumps(form_name, ensure_ascii=False)
-            )
+            return "已成功移除名为 {} 的表单".format(quote_string(form_name))
 
     def handle_save(self, args):  # type: (list[dict[str, Any]]) -> str
         """handle_save 处理 save 子命令
@@ -371,14 +359,10 @@ class CustomFormHandler:
             form = self.storage.form_type(form_name)
             if form is None:
                 raise Exception(
-                    "名为 {} 的表单不存在".format(
-                        json.dumps(form_name, ensure_ascii=False)
-                    )
+                    "名为 {} 的表单不存在".format(quote_string(form_name))
                 )
             _ = self.storage.save_form(form_name)
-            return "已成功将 {} 保存到磁盘".format(
-                json.dumps(form_name, ensure_ascii=False)
-            )
+            return "已成功将 {} 保存到磁盘".format(quote_string(form_name))
 
     def handle_show(self, args, dimension):  # type: (list[dict[str, Any]], int) -> str
         """handle_show 处理 show 子命令

@@ -5,7 +5,7 @@ TYPE_CHECKING = False
 if TYPE_CHECKING:
     from typing import Any
 
-import json
+from ...text import error_message, native_data, quote_string
 from ..feature.form import FormFeature
 from ..storage.base import StringWithHash
 from ..storage.form import FormStorage
@@ -47,7 +47,7 @@ class EditPopupFormHandler:
                 CustomCommandTriggerServerEvent 传入的字典参数
         """
         variant = args["variant"]  # type: int
-        cmdargs = args["args"]  # type: list[dict[str, Any]]
+        cmdargs = native_data(args["args"])  # type: list[dict[str, Any]]
 
         try:
             if variant == SUB_COMMAND_TYPE_FIRST_BUTTON:
@@ -60,7 +60,7 @@ class EditPopupFormHandler:
                 args["return_msg_key"] = self.handle_title(cmdargs)
         except Exception as e:
             args["return_failed"] = True
-            args["return_msg_key"] = str(e)
+            args["return_msg_key"] = error_message(e)
 
     def handle_first_button(self, args):  # type: (list[dict[str, Any]]) -> str
         """handle_first_button 处理 button1 子命令
@@ -88,9 +88,7 @@ class EditPopupFormHandler:
             form = self.storage.get_form(form_name)
             if form is None:
                 raise Exception(
-                    "名为 {} 的信息表单不存在".format(
-                        json.dumps(form_name, ensure_ascii=False)
-                    )
+                    "名为 {} 的信息表单不存在".format(quote_string(form_name))
                 )
             if not isinstance(form, PopupStorageForm):
                 raise Exception("commands.editpopupform.formnotmatch")
@@ -127,9 +125,7 @@ class EditPopupFormHandler:
             form = self.storage.get_form(form_name)
             if form is None:
                 raise Exception(
-                    "名为 {} 的信息表单不存在".format(
-                        json.dumps(form_name, ensure_ascii=False)
-                    )
+                    "名为 {} 的信息表单不存在".format(quote_string(form_name))
                 )
             if not isinstance(form, PopupStorageForm):
                 raise Exception("commands.editpopupform.formnotmatch")
@@ -166,9 +162,7 @@ class EditPopupFormHandler:
             form = self.storage.get_form(form_name)
             if form is None:
                 raise Exception(
-                    "名为 {} 的信息表单不存在".format(
-                        json.dumps(form_name, ensure_ascii=False)
-                    )
+                    "名为 {} 的信息表单不存在".format(quote_string(form_name))
                 )
             if not isinstance(form, PopupStorageForm):
                 raise Exception("commands.editpopupform.formnotmatch")
@@ -177,9 +171,7 @@ class EditPopupFormHandler:
             _ = self.feature.executor.compile_cache.get_runner(real_content_code)
             form.content = real_content_code
 
-            return "已成功设置信息表单 {} 的内容文本".format(
-                json.dumps(form_name, ensure_ascii=False)
-            )
+            return "已成功设置信息表单 {} 的内容文本".format(quote_string(form_name))
 
     def handle_title(self, args):  # type: (list[dict[str, Any]]) -> str
         """handle_title 处理 title 子命令
@@ -207,9 +199,7 @@ class EditPopupFormHandler:
             form = self.storage.get_form(form_name)
             if form is None:
                 raise Exception(
-                    "名为 {} 的信息表单不存在".format(
-                        json.dumps(form_name, ensure_ascii=False)
-                    )
+                    "名为 {} 的信息表单不存在".format(quote_string(form_name))
                 )
             if not isinstance(form, PopupStorageForm):
                 raise Exception("commands.editpopupform.formnotmatch")
@@ -218,6 +208,4 @@ class EditPopupFormHandler:
             _ = self.feature.executor.compile_cache.get_runner(real_title_code)
             form.title = real_title_code
 
-            return "已成功设置信息表单 {} 的标题文本".format(
-                json.dumps(form_name, ensure_ascii=False)
-            )
+            return "已成功设置信息表单 {} 的标题文本".format(quote_string(form_name))

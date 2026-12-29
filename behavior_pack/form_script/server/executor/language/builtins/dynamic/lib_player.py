@@ -157,14 +157,14 @@ class Player:
             GetEngineCompFactory().CreatePlayer(player_id).ChangeSelectSlot(slot)
         )
         funcs["player.GetInvItemEnchantData"] = (
-            lambda player_id, slot_pos: self._manager.ref(
+            lambda player_id, slot_pos: self._manager.ref_data(
                 GetEngineCompFactory()
                 .CreateItem(player_id)
                 .GetInvItemEnchantData(slot_pos)
             )
         )
         funcs["player.GetInvItemModEnchantData"] = (
-            lambda player_id, slot_pos: self._manager.ref(
+            lambda player_id, slot_pos: self._manager.ref_data(
                 GetEngineCompFactory()
                 .CreateItem(player_id)
                 .GetInvItemModEnchantData(slot_pos)
@@ -174,14 +174,14 @@ class Player:
             GetEngineCompFactory().CreateItem(player_id).GetPlayerFishHookEntity()
         )
         funcs["player.GetPlayerFishItem"] = (
-            lambda player_id, get_user_data=False: self._manager.ref(
+            lambda player_id, get_user_data=False: self._manager.ref_data(
                 GetEngineCompFactory()
                 .CreateItem(player_id)
                 .GetPlayerFishItem(get_user_data)
             )
         )
         funcs["player.GetPlayerItem"] = (
-            lambda player_id, pos_type, slot_type, get_user_data=False: self._manager.ref(
+            lambda player_id, pos_type, slot_type, get_user_data=False: self._manager.ref_data(
                 GetEngineCompFactory()
                 .CreateItem(player_id)
                 .GetPlayerItem(pos_type, slot_type, get_user_data)
@@ -221,10 +221,10 @@ class Player:
                 .SetPlayerGameType(game_type)
             )
         )
-        funcs["player.GetPlayerAbilities"] = lambda player_id: self._manager.ref(
+        funcs["player.GetPlayerAbilities"] = lambda player_id: self._manager.ref_data(
             GetEngineCompFactory().CreatePlayer(player_id).GetPlayerAbilities()
         )
-        funcs["player.GetPlayerOperation"] = lambda player_id: self._manager.ref(
+        funcs["player.GetPlayerOperation"] = lambda player_id: self._manager.ref_data(
             GetEngineCompFactory().CreatePlayer(player_id).GetPlayerOperation()
         )
         funcs["player.SetAttackMobsAbility"] = (

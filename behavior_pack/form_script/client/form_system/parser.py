@@ -8,6 +8,7 @@ if TYPE_CHECKING:
     from mod.client.ui.controls.baseUIControl import BaseUIControl
 
 from ..utils import format_number
+from ...text import native_str
 from ..form_type.other.long import LongForm
 from ..form_type.other.popup import PopupForm
 from ..form_type.modal.modal import ModalForm
@@ -227,7 +228,7 @@ def pack_modal_form_response(
             result.append(value if value is not None else False)
         elif isinstance(i, Input):
             value = i.get_edit_text()
-            result.append(value if value is not None else "")
+            result.append(native_str(value) if value is not None else "")
         elif isinstance(i, DropDown):
             value = i.get_selected_option()
             result.append(value)

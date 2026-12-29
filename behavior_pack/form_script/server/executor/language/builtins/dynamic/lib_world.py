@@ -235,10 +235,10 @@ class World:
                 )
             )
         )
-        funcs["world.GetAllAreaKeys"] = lambda: self._manager.ref(
+        funcs["world.GetAllAreaKeys"] = lambda: self._manager.ref_data(
             GetEngineCompFactory().CreateChunkSource(GetLevelId()).GetAllAreaKeys()
         )
-        funcs["world.GetBiomeInfo"] = lambda biome_name: self._manager.ref(
+        funcs["world.GetBiomeInfo"] = lambda biome_name: self._manager.ref_data(
             GetEngineCompFactory().CreateBiome(GetLevelId()).GetBiomeInfo(biome_name)
         )
         funcs["world.GetBiomeName"] = lambda pos_ptr, dim_id=-1: self._manager.ref(
@@ -253,7 +253,7 @@ class World:
                 .GetBlockLightLevel(self._manager.deref(pos_ptr), dimension_id)
             )
         )
-        funcs["world.GetChunkEntites"] = lambda dimension, pos_ptr: self._manager.ref(
+        funcs["world.GetChunkEntites"] = lambda dimension, pos_ptr: self._manager.ref_data(
             GetEngineCompFactory()
             .CreateChunkSource(GetLevelId())
             .GetChunkEntites(dimension, self._manager.deref(pos_ptr))
@@ -276,21 +276,21 @@ class World:
             )
         )
         funcs["world.GetEntitiesAround"] = (
-            lambda entity_id, radius, filters_ptr: self._manager.ref(
+            lambda entity_id, radius, filters_ptr: self._manager.ref_data(
                 GetEngineCompFactory()
                 .CreateGame(entity_id)
                 .GetEntitiesAround(entity_id, radius, self._manager.deref(filters_ptr))
             )
         )
         funcs["world.GetEntitiesAroundByType"] = (
-            lambda entity_id, radius, entity_type: self._manager.ref(
+            lambda entity_id, radius, entity_type: self._manager.ref_data(
                 GetEngineCompFactory()
                 .CreateGame(GetLevelId())
                 .GetEntitiesAroundByType(entity_id, radius, entity_type)
             )
         )
         funcs["world.GetEntitiesInSquareArea"] = (
-            lambda start_pos_ptr, end_pos_ptr, dimension_id=-1: self._manager.ref(
+            lambda start_pos_ptr, end_pos_ptr, dimension_id=-1: self._manager.ref_data(
                 GetEngineCompFactory()
                 .CreateGame(GetLevelId())
                 .GetEntitiesInSquareArea(
@@ -461,14 +461,14 @@ class World:
         )
         funcs["world.DestroyEntity"] = self.destroy_entity
         funcs["world.GetDroppedItem"] = (
-            lambda item_entity_id, get_user_data=False: self._manager.ref(
+            lambda item_entity_id, get_user_data=False: self._manager.ref_data(
                 GetEngineCompFactory()
                 .CreateItem(GetLevelId())
                 .GetDroppedItem(item_entity_id, get_user_data)
             )
         )
-        funcs["world.GetEngineActor"] = lambda: self._manager.ref(GetEngineActor())
-        funcs["world.GetPlayerList"] = lambda: self._manager.ref(GetPlayerList())
+        funcs["world.GetEngineActor"] = lambda: self._manager.ref_data(GetEngineActor())
+        funcs["world.GetPlayerList"] = lambda: self._manager.ref_data(GetPlayerList())
         funcs["world.IsEntityAlive"] = lambda entity_id: self._manager.ref(
             GetEngineCompFactory().CreateGame(GetLevelId()).IsEntityAlive(entity_id)
         )
@@ -501,7 +501,7 @@ class World:
             )
         )
         funcs["world.getEntitiesOrBlockFromRay"] = (
-            lambda dimension_id, pos_ptr, rot_ptr, distance=16, is_through=False, filter_type=1: self._manager.ref(
+            lambda dimension_id, pos_ptr, rot_ptr, distance=16, is_through=False, filter_type=1: self._manager.ref_data(
                 getEntitiesOrBlockFromRay(
                     dimension_id,
                     self._manager.deref(pos_ptr),
@@ -526,13 +526,13 @@ class World:
                 .GetBlockCollision(self._manager.deref(pos_ptr), dimension_id)
             )
         )
-        funcs["world.GetBlockNew"] = lambda pos_ptr, dimension_id=-1: self._manager.ref(
+        funcs["world.GetBlockNew"] = lambda pos_ptr, dimension_id=-1: self._manager.ref_data(
             GetEngineCompFactory()
             .CreateBlockInfo(GetLevelId())
             .GetBlockNew(self._manager.deref(pos_ptr), dimension_id)
         )
         funcs["world.GetLiquidBlock"] = (
-            lambda pos_ptr, dimension_id=-1: self._manager.ref(
+            lambda pos_ptr, dimension_id=-1: self._manager.ref_data(
                 GetEngineCompFactory()
                 .CreateBlockInfo(GetLevelId())
                 .GetLiquidBlock(self._manager.deref(pos_ptr), dimension_id)

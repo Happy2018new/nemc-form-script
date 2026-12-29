@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 from __future__ import division
 
-import json
+from .......text import native_str, quote_string
 
 TOKEN_ID_WORD = 0
 TOKEN_ID_ASSIGN = 1
@@ -131,7 +131,7 @@ class Token:
                 默认值为 0
         """
         self.token_id = token_id
-        self.token_payload = token_payload
+        self.token_payload = native_str(token_payload)
         self.ori_start_ptr = ori_start_ptr
         self.ori_end_ptr = ori_end_ptr
 
@@ -143,12 +143,10 @@ class Token:
         """
         prefix = "Token(id={}, name={}".format(
             self.token_id,
-            json.dumps(TOKEN_ID_TO_NAME[self.token_id], ensure_ascii=False),
+            quote_string(TOKEN_ID_TO_NAME[self.token_id]),
         )
         if len(self.token_payload) > 0:
-            prefix += ", payload={}".format(
-                json.dumps(self.token_payload, ensure_ascii=False)
-            )
+            prefix += ", payload={}".format(quote_string(self.token_payload))
         return prefix + ", ori_start_ptr={}, ori_end_ptr={})".format(
             self.ori_start_ptr, self.ori_end_ptr
         )

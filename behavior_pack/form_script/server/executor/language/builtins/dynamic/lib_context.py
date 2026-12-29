@@ -7,6 +7,7 @@ if TYPE_CHECKING:
 
 from mod.server.extraServerApi import GetEngineCompFactory, GetLevelId
 from ..static.lib_object import BaseManager
+from ......text import native_str
 
 
 class Context:
@@ -49,6 +50,7 @@ class Context:
         Returns:
             bool: 总是返回 True
         """
+        executor = native_str(executor)
         if not isinstance(executor, str):
             raise Exception("set_executor: The given argument must be str")
         self._executor = executor

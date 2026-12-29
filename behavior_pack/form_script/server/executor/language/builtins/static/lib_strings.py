@@ -6,6 +6,7 @@ if TYPE_CHECKING:
     from typing import Any, Callable
 
 from .lib_object import BaseManager
+from ......text import TEXT_TYPE, native_str, unicode_text
 
 try:
     chr = unichr  # type: ignore
@@ -46,13 +47,14 @@ class Strings:
         Returns:
             str: 返回给定字符串的 Unicode 表示
         """
-        if not isinstance(string, str):
+        if not isinstance(string, (TEXT_TYPE, str)):
             raise Exception(
                 "_force_cast: Exist an argument that should be a string but is not a string"
             )
         try:
-            return string.decode(encoding="utf-8")  # type: ignore
-        except Exception:
+            return unicode_text(string)
+        except UnicodeDecodeError:
+            # Keep raw bytes returned by binary functions on Python 2
             return string
 
     def cast(self, ptr):  # type: (int) -> str
@@ -87,7 +89,8 @@ class Strings:
         Returns:
             str: 目标字符串的格式化结果
         """
-        return self._force_cast(string).format(*args)
+        values = [unicode_text(arg) for arg in args]
+        return self._force_cast(string).format(*values)
 
     def sub(self, string, start, end):  # type: (str, int, int) -> str
         """sub 返回字符串的子字符串
@@ -149,7 +152,7 @@ class Strings:
         obj = self._manager.deref(slice_ptr)
         if not isinstance(obj, list):
             raise Exception("strings.join: Given ptr of slice is not a slice")
-        return self._force_cast(string).join(obj)
+        return self._force_cast(string).join(self._force_cast(item) for item in obj)
 
     def split(
         self, string, sep=None, maxsplit=-1
@@ -171,12 +174,11 @@ class Strings:
         Returns:
             int: 所产生的切片的指针
         """
-        return self._manager.ref(
-            self._force_cast(string).split(
-                self._force_cast(sep) if sep is not None else None,
-                maxsplit,
-            )
+        parts = self._force_cast(string).split(
+            self._force_cast(sep) if sep is not None else None,
+            maxsplit,
         )
+        return self._manager.ref([native_str(part) for part in parts])
 
     def rsplit(
         self, string, sep=None, maxsplit=-1
@@ -200,12 +202,11 @@ class Strings:
         Returns:
             int: 所产生的切片的指针
         """
-        return self._manager.ref(
-            self._force_cast(string).rsplit(
-                self._force_cast(sep) if sep is not None else None,
-                maxsplit,
-            )
+        parts = self._force_cast(string).rsplit(
+            self._force_cast(sep) if sep is not None else None,
+            maxsplit,
         )
+        return self._manager.ref([native_str(part) for part in parts])
 
     def equalfold(self, string_a, string_b):  # type: (str, str) -> bool
         """

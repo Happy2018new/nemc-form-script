@@ -5,7 +5,7 @@ TYPE_CHECKING = False
 if TYPE_CHECKING:
     from typing import Any
 
-import json
+from ...text import error_message, native_data, quote_string
 from ..feature.form import (
     LONG_FORM_ELEMENT_TYPE_BUTTON,
     LONG_FORM_ELEMENT_TYPE_LABEL,
@@ -76,7 +76,7 @@ class EditLongFormHandler:
                 CustomCommandTriggerServerEvent 传入的字典参数
         """
         variant = args["variant"]  # type: int
-        cmdargs = args["args"]  # type: list[dict[str, Any]]
+        cmdargs = native_data(args["args"])  # type: list[dict[str, Any]]
 
         try:
             if variant == SUB_COMMAND_TYPE_APPEND:
@@ -95,7 +95,7 @@ class EditLongFormHandler:
                 args["return_msg_key"] = self.handle_title(cmdargs)
         except Exception as e:
             args["return_failed"] = True
-            args["return_msg_key"] = str(e)
+            args["return_msg_key"] = error_message(e)
 
     def _default_long_form_element(
         self, element_raw_type
@@ -168,9 +168,7 @@ class EditLongFormHandler:
             form = self.storage.get_form(form_name)
             if form is None:
                 raise Exception(
-                    "名为 {} 的长表单不存在".format(
-                        json.dumps(form_name, ensure_ascii=False)
-                    )
+                    "名为 {} 的长表单不存在".format(quote_string(form_name))
                 )
             if not isinstance(form, LongStorageForm):
                 raise Exception("commands.editlongform.formnotmatch")
@@ -180,7 +178,7 @@ class EditLongFormHandler:
                 )
             )
             return "已成功向长表单 {} 追加一个{}".format(
-                json.dumps(form_name, ensure_ascii=False),
+                quote_string(form_name),
                 self._long_form_element_name(element_type),
             )
 
@@ -210,9 +208,7 @@ class EditLongFormHandler:
             form = self.storage.get_form(form_name)
             if form is None:
                 raise Exception(
-                    "名为 {} 的长表单不存在".format(
-                        json.dumps(form_name, ensure_ascii=False)
-                    )
+                    "名为 {} 的长表单不存在".format(quote_string(form_name))
                 )
             if not isinstance(form, LongStorageForm):
                 raise Exception("commands.editlongform.formnotmatch")
@@ -221,9 +217,7 @@ class EditLongFormHandler:
             _ = self.feature.executor.compile_cache.get_runner(real_content_code)
             form.content = real_content_code
 
-            return "已成功设置长表单 {} 的内容文本".format(
-                json.dumps(form_name, ensure_ascii=False)
-            )
+            return "已成功设置长表单 {} 的内容文本".format(quote_string(form_name))
 
     def handle_insert(self, args):  # type: (list[dict[str, Any]]) -> str
         """handle_insert 处理 insert 子命令
@@ -249,9 +243,7 @@ class EditLongFormHandler:
             form = self.storage.get_form(form_name)
             if form is None:
                 raise Exception(
-                    "名为 {} 的长表单不存在".format(
-                        json.dumps(form_name, ensure_ascii=False)
-                    )
+                    "名为 {} 的长表单不存在".format(quote_string(form_name))
                 )
             if not isinstance(form, LongStorageForm):
                 raise Exception("commands.editlongform.formnotmatch")
@@ -266,7 +258,7 @@ class EditLongFormHandler:
             )
 
             return "已成功向长表单 {} 插入一个{}".format(
-                json.dumps(form_name, ensure_ascii=False),
+                quote_string(form_name),
                 self._long_form_element_name(element_type),
             )
 
@@ -291,14 +283,12 @@ class EditLongFormHandler:
         with self.storage.get_locker():
             long_form_length = self.feature.long_form_length(form_name)
             if long_form_length == 0:
-                return "长表单 {} 目前没有任何元素".format(
-                    json.dumps(form_name, ensure_ascii=False)
-                )
+                return "长表单 {} 目前没有任何元素".format(quote_string(form_name))
 
             resp = self.feature.list_long_form_element_type(form_name)
             extra = self.feature.list_long_form_button_icon_type(form_name)
             result = "长表单 {} 目前已存在 {} 个元素: ".format(
-                json.dumps(form_name, ensure_ascii=False), long_form_length
+                quote_string(form_name), long_form_length
             )
 
             for index, value in enumerate(resp):
@@ -338,27 +328,21 @@ class EditLongFormHandler:
             form = self.storage.get_form(form_name)
             if form is None:
                 raise Exception(
-                    "名为 {} 的长表单不存在".format(
-                        json.dumps(form_name, ensure_ascii=False)
-                    )
+                    "名为 {} 的长表单不存在".format(quote_string(form_name))
                 )
             if not isinstance(form, LongStorageForm):
                 raise Exception("commands.editlongform.formnotmatch")
 
             if len(form.elements) == 0:
                 raise Exception(
-                    "长表单 {} 没有任何元素可供移除".format(
-                        json.dumps(form_name, ensure_ascii=False)
-                    )
+                    "长表单 {} 没有任何元素可供移除".format(quote_string(form_name))
                 )
             if pop_action == POP_RAW_ACTION_LEFT:
                 _ = form.elements.pop(0)
             elif pop_action == POP_RAW_ACTION_RIGHT:
                 _ = form.elements.pop(-1)
 
-            return "已成功移除长表单 {} 中的一个元素".format(
-                json.dumps(form_name, ensure_ascii=False)
-            )
+            return "已成功移除长表单 {} 中的一个元素".format(quote_string(form_name))
 
     def handle_sub(self, args):  # type: (list[dict[str, Any]]) -> str
         """handle_sub 处理 sub 子命令
@@ -385,9 +369,7 @@ class EditLongFormHandler:
             form = self.storage.get_form(form_name)
             if form is None:
                 raise Exception(
-                    "名为 {} 的长表单不存在".format(
-                        json.dumps(form_name, ensure_ascii=False)
-                    )
+                    "名为 {} 的长表单不存在".format(quote_string(form_name))
                 )
             if not isinstance(form, LongStorageForm):
                 raise Exception("commands.editlongform.formnotmatch")
@@ -412,12 +394,12 @@ class EditLongFormHandler:
             if sub_action == SUB_RAW_ACTION_KEEP:
                 form.elements = form.elements[start_index:end_index]
                 return "已成功为长表单 {} 的元素列表执行保留的截取操作".format(
-                    json.dumps(form_name, ensure_ascii=False)
+                    quote_string(form_name)
                 )
             elif sub_action == SUB_RAW_ACTION_DISCARD:
                 form.elements = form.elements[:start_index] + form.elements[end_index:]
                 return "已成功为长表单 {} 的元素列表执行丢弃的截取操作".format(
-                    json.dumps(form_name, ensure_ascii=False)
+                    quote_string(form_name)
                 )
 
             raise Exception("unreachable")
@@ -448,9 +430,7 @@ class EditLongFormHandler:
             form = self.storage.get_form(form_name)
             if form is None:
                 raise Exception(
-                    "名为 {} 的长表单不存在".format(
-                        json.dumps(form_name, ensure_ascii=False)
-                    )
+                    "名为 {} 的长表单不存在".format(quote_string(form_name))
                 )
             if not isinstance(form, LongStorageForm):
                 raise Exception("commands.editlongform.formnotmatch")
@@ -459,6 +439,4 @@ class EditLongFormHandler:
             _ = self.feature.executor.compile_cache.get_runner(real_title_code)
             form.title = real_title_code
 
-            return "已成功设置长表单 {} 的标题文本".format(
-                json.dumps(form_name, ensure_ascii=False)
-            )
+            return "已成功设置长表单 {} 的标题文本".format(quote_string(form_name))

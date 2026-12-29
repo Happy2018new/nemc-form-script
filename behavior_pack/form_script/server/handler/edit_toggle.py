@@ -5,7 +5,7 @@ TYPE_CHECKING = False
 if TYPE_CHECKING:
     from typing import Any
 
-import json
+from ...text import error_message, native_data, quote_string
 from ..feature.form import FormFeature
 from ..storage.base import StringWithHash
 from ..storage.form import FormStorage
@@ -49,7 +49,7 @@ class EditToggleHandler:
                 CustomCommandTriggerServerEvent 传入的字典参数
         """
         variant = args["variant"]  # type: int
-        cmdargs = args["args"]  # type: list[dict[str, Any]]
+        cmdargs = native_data(args["args"])  # type: list[dict[str, Any]]
 
         try:
             if variant == SUB_COMMAND_TYPE_DEFAULT:
@@ -60,7 +60,7 @@ class EditToggleHandler:
                 args["return_msg_key"] = self.handle_tooltip(cmdargs)
         except Exception as e:
             args["return_failed"] = True
-            args["return_msg_key"] = str(e)
+            args["return_msg_key"] = error_message(e)
 
     def handle_default(self, args):  # type: (list[dict[str, Any]]) -> str
         """handle_default 处理 default 子命令
@@ -89,9 +89,7 @@ class EditToggleHandler:
             form = self.storage.get_form(form_name)
             if form is None:
                 raise Exception(
-                    "名为 {} 的模态表单不存在".format(
-                        json.dumps(form_name, ensure_ascii=False)
-                    )
+                    "名为 {} 的模态表单不存在".format(quote_string(form_name))
                 )
             if not isinstance(form, ModalStorageForm):
                 raise Exception("commands.edittoggle.formnotmatch")
@@ -137,9 +135,7 @@ class EditToggleHandler:
             form = self.storage.get_form(form_name)
             if form is None:
                 raise Exception(
-                    "名为 {} 的模态表单不存在".format(
-                        json.dumps(form_name, ensure_ascii=False)
-                    )
+                    "名为 {} 的模态表单不存在".format(quote_string(form_name))
                 )
             if not isinstance(form, ModalStorageForm):
                 raise Exception("commands.edittoggle.formnotmatch")
@@ -185,9 +181,7 @@ class EditToggleHandler:
             form = self.storage.get_form(form_name)
             if form is None:
                 raise Exception(
-                    "名为 {} 的模态表单不存在".format(
-                        json.dumps(form_name, ensure_ascii=False)
-                    )
+                    "名为 {} 的模态表单不存在".format(quote_string(form_name))
                 )
             if not isinstance(form, ModalStorageForm):
                 raise Exception("commands.edittoggle.formnotmatch")

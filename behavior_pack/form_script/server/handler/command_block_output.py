@@ -9,7 +9,7 @@ if TYPE_CHECKING:
     from mod.server.component.blockInfoCompServer import BlockInfoComponentServer
 
 import math
-import json
+from ...text import error_message, native_data, quote_string
 from mod.server.extraServerApi import GetEngineCompFactory, GetLevelId
 
 
@@ -39,7 +39,7 @@ class CommandBlockOutputHandler:
             args (dict[str, Any]):
                 CustomCommandTriggerServerEvent 传入的字典参数
         """
-        cmdargs = args["args"]  # type: list[dict[str, Any]]
+        cmdargs = native_data(args["args"])  # type: list[dict[str, Any]]
         origin = args["origin"]  # type: dict[str, Any]
 
         dimension = origin.get("dimension", 0)  # type: int
@@ -49,7 +49,7 @@ class CommandBlockOutputHandler:
             args["return_msg_key"] = self.handle(cmdargs, entity_id, dimension)
         except Exception as e:
             args["return_failed"] = True
-            args["return_msg_key"] = str(e)
+            args["return_msg_key"] = error_message(e)
 
     def handle(
         self, args, entity_id, dimension
@@ -97,17 +97,12 @@ class CommandBlockOutputHandler:
         last_output = block_nbt["LastOutput"]["__value__"]  # type: str
         if len(last_output) == 0:
             return "({}, {}, {}) 处的命令方块没有输出".format(*block_pos)
-        try:
-            last_output = last_output.decode(encoding="utf-8", errors="ignore")  # type: ignore
-            last_output = str(last_output)
-        except Exception:
-            pass
+        if isinstance(last_output, bytes):
+            last_output = last_output.decode("utf-8", "ignore")
 
         # Format output
-        final_output = json.dumps(last_output, ensure_ascii=False)
-        final_output = final_output[1:-1]
-        final_output = json.dumps(final_output, ensure_ascii=False)
-        final_output = final_output[1:-1]
+        final_output = quote_string(last_output)[1:-1]
+        final_output = quote_string(final_output)[1:-1]
         final_output = final_output.replace("'", "\\\\'")
 
         # Generate commands

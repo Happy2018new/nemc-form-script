@@ -5,7 +5,7 @@ TYPE_CHECKING = False
 if TYPE_CHECKING:
     from typing import Any
 
-import json
+from ...text import error_message, native_data, quote_string
 from ..feature.function import FunctionFeature
 from ..storage.function import FunctionStorage
 
@@ -47,7 +47,7 @@ class CustomFunctionHandler:
                 CustomCommandTriggerServerEvent 传入的字典参数
         """
         variant = args["variant"]  # type: int
-        cmdargs = args["args"]  # type: list[dict[str, Any]]
+        cmdargs = native_data(args["args"])  # type: list[dict[str, Any]]
         dimension = args["origin"]["dimension"]  # type: int
 
         try:
@@ -61,7 +61,7 @@ class CustomFunctionHandler:
                 args["return_msg_key"] = self.handle_remove(cmdargs)
         except Exception as e:
             args["return_failed"] = True
-            args["return_msg_key"] = str(e)
+            args["return_msg_key"] = error_message(e)
 
     def handle_add(self, args):  # type: (list[dict[str, Any]]) -> str
         """handle_add 处理 add 子命令
@@ -86,9 +86,7 @@ class CustomFunctionHandler:
             raise Exception("自定义函数的名称不得为空")
         _ = self.feature.register(func_name, func_code)
 
-        return "已成功创建名为 {} 的自定义函数".format(
-            json.dumps(func_name, ensure_ascii=False)
-        )
+        return "已成功创建名为 {} 的自定义函数".format(quote_string(func_name))
 
     def handle_call(self, args, dimension):  # type: (list[dict[str, Any]], int) -> str
         """handle_call 处理 call 子命令
@@ -130,9 +128,7 @@ class CustomFunctionHandler:
             finally:
                 context.recover_context(backup)
 
-        return "已执行名为 {} 的自定义函数".format(
-            json.dumps(func_name, ensure_ascii=False)
-        )
+        return "已执行名为 {} 的自定义函数".format(quote_string(func_name))
 
     def handle_list(self, args):  # type: (list[dict[str, Any]]) -> str
         """handle_list 处理 list 子命令
@@ -158,12 +154,8 @@ class CustomFunctionHandler:
             return result
 
         if not resp:
-            return "不存在名为 {} 的自定义函数".format(
-                json.dumps(func_name, ensure_ascii=False)
-            )
-        return "已找到名为 {} 的自定义函数".format(
-            json.dumps(func_name, ensure_ascii=False)
-        )
+            return "不存在名为 {} 的自定义函数".format(quote_string(func_name))
+        return "已找到名为 {} 的自定义函数".format(quote_string(func_name))
 
     def handle_remove(self, args):  # type: (list[dict[str, Any]]) -> str
         """handle_remove 处理 remove 子命令
@@ -183,6 +175,4 @@ class CustomFunctionHandler:
         func_name = args[1]["value"]  # type: str
 
         _ = self.feature.unregister(func_name)
-        return "已成功移除名为 {} 的自定义函数".format(
-            json.dumps(func_name, ensure_ascii=False)
-        )
+        return "已成功移除名为 {} 的自定义函数".format(quote_string(func_name))

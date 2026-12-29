@@ -10,6 +10,7 @@ import heapq
 import threading
 from .const import CONST_ALL_TEXTURES
 from ..static.lib_object import BaseManager
+from ......text import native_str
 from mod.server.extraServerApi import GetEngineCompFactory, GetMinecraftEnum
 
 
@@ -136,7 +137,7 @@ class Utils:
         Returns:
             int: 指向结果映射的指针
         """
-        keyword = keyword.strip().lower()
+        keyword = native_str(keyword).strip().lower()
 
         if page_split:
             result = [

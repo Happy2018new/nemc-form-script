@@ -5,7 +5,7 @@ TYPE_CHECKING = False
 if TYPE_CHECKING:
     from typing import Any
 
-import json
+from .......text import native_str, quote_string
 
 CONTEXT_PARSE_ASSIGN = 1 << 0
 CONTEXT_PARSE_IF = 1 << 1
@@ -88,7 +88,7 @@ class ExpressionElement:
             element_payload (Any): 表达式元素的负载
         """
         self.element_id = element_id
-        self.element_payload = element_payload
+        self.element_payload = native_str(element_payload)
 
     def __repr__(self):  # type: () -> str
         """返回表达式元素的字符串表示
@@ -98,13 +98,11 @@ class ExpressionElement:
         """
         prefix = "ExpressionElement(id={}, name={}".format(
             self.element_id,
-            json.dumps(ELEMENT_ID_TO_NAME[self.element_id], ensure_ascii=False),
+            quote_string(ELEMENT_ID_TO_NAME[self.element_id]),
         )
         if self.element_payload is not None:
             if isinstance(self.element_payload, str):
-                prefix += ", payload={}".format(
-                    json.dumps(self.element_payload, ensure_ascii=False)
-                )
+                prefix += ", payload={}".format(quote_string(self.element_payload))
             else:
                 prefix += ", payload={}".format(self.element_payload)
         return prefix + ")"
