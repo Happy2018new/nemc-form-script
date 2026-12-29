@@ -5,6 +5,8 @@ TYPE_CHECKING = False
 if TYPE_CHECKING:
     from typing import Any, Type
 
+from ..text import native_str
+
 
 class OptionBase:
     """
@@ -99,7 +101,7 @@ class OptionBase:
         if not is_set:
             return self
 
-        value = data.get("value", None)
+        value = native_str(data.get("value", None))
         self._set = False if value is None or not isinstance(value, self._cls) else True
         self._val = self._cls(value) if self._set else None
         return self
@@ -118,7 +120,7 @@ class OptionString(OptionBase):
                 The value passed.
                 Defaults to None.
         """
-        OptionBase.__init__(self, str, value)
+        OptionBase.__init__(self, str, native_str(value))
 
     def value(self):  # type: () -> str | None
         """

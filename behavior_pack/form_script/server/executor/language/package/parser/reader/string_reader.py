@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 from __future__ import division
 
+from .......text import native_str, utf8_bytes
+
 
 class StringReader:
     """StringReader 是字符串流式阅读器"""
@@ -18,8 +20,8 @@ class StringReader:
                 字符串阅读器的指针位置
                 默认值为 0
         """
-        self._buffer = buffer
-        self._pointer = min(max(0, pointer), len(buffer))
+        self._buffer = native_str(buffer)
+        self._pointer = min(max(0, pointer), len(self._buffer))
 
     def buffer(self):  # type: () -> str
         """buffer 返回该阅读器的底层负载
@@ -136,9 +138,13 @@ class StringReader:
             if char == "":
                 raise Exception("parse_string: Unexpected EOF")
             if char == "\\":
-                sub = char + self.read(1)
-                sub = sub.encode(encoding="utf-8").decode(encoding="unicode_escape")
-                result += str(sub)
+                escaped = self.read(1)
+                # Only pass ASCII escape sequences to unicode_escape
+                if escaped and ord(escaped) >= 128:
+                    result += char + escaped
+                else:
+                    sub = utf8_bytes(char + escaped).decode("unicode_escape")
+                    result += native_str(sub)
                 continue
             if char == "'":
                 break

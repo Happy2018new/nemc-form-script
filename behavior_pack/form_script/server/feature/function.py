@@ -6,11 +6,11 @@ if TYPE_CHECKING:
     from typing import Any, Callable
     from mod.server.extraServerApi import ServerSystem
 
-import json
 from mod.server.extraServerApi import GetEngineCompFactory
 from ..executor.executor import GameCodeExecutor
 from ..storage.function import CustomFunction, FunctionStorage
 from ...packet.packet import CustomFunctionCall
+from ...text import error_message, native_data, native_str, quote_string
 
 
 class FunctionFeature:
@@ -92,7 +92,7 @@ class FunctionFeature:
             if self.storage.check_exist(func_name):
                 raise Exception(
                     "register: Function {} is already registered".format(
-                        json.dumps(func_name, ensure_ascii=False)
+                        quote_string(func_name)
                     )
                 )
 
@@ -122,9 +122,7 @@ class FunctionFeature:
         with self.storage.get_locker():
             if not self.storage.check_exist(func_name):
                 raise Exception(
-                    "unregister: Function {} not found".format(
-                        json.dumps(func_name, ensure_ascii=False)
-                    )
+                    "unregister: Function {} not found".format(quote_string(func_name))
                 )
             _ = self.storage.remove_func(func_name)
             return True
@@ -186,21 +184,15 @@ class FunctionFeature:
 
             final = []  # type: list[int | bool | float | str]
             manager = self.executor.static_builtin.manager
-            for i in pk.func_args:
-                if isinstance(i, (int, bool, float, str)):
-                    final.append(i)
-                    continue
-                try:
-                    if isinstance(i, unicode):  # type: ignore
-                        final.append(str(i))
-                        continue
-                except:
-                    pass
-                final.append(manager.ref(i))
+            for value in native_data(pk.func_args):
+                if isinstance(value, (int, bool, float, str)):
+                    final.append(value)
+                else:
+                    final.append(manager.ref(value))
 
             try:
                 _ = context.fast_set(player_id, False)
-                _ = self.call(pk.func_name, *final)
+                _ = self.call(native_str(pk.func_name), *final)
             except Exception:
                 pass
 
@@ -235,30 +227,23 @@ class FunctionFeature:
             func = self.storage.get_func(func_name)
             if func is None:
                 raise Exception(
-                    "call: Function {} not found".format(
-                        json.dumps(func_name, ensure_ascii=False)
-                    )
+                    "call: Function {} not found".format(quote_string(func_name))
                 )
 
         with self.executor.get_locker():
             context = self.executor.execute_context()
-            if len(args) == 0:
-                return self.executor.run_code(
-                    func,
-                    "In function {}".format(json.dumps(func_name, ensure_ascii=False)),
-                    context.get_executor(),
-                    context.get_dimension(),
-                    context.get_position(),
-                )  # type: ignore
-            else:
-                return self.executor.run_code(
-                    func,
-                    "In function {}".format(json.dumps(func_name, ensure_ascii=False)),
-                    context.get_executor(),
-                    context.get_dimension(),
-                    context.get_position(),
-                    {"args": self.executor.static_builtin.manager.ref(args)},
-                )  # type: ignore
+            manager = self.executor.static_builtin.manager
+            var_maps = {}  # type: dict[str, int | bool | float | str]
+            if len(args) > 0:
+                var_maps["args"] = manager.ref(native_data(args, in_place=True))
+            return self.executor.run_code(
+                code=func,
+                ctx="In function {}".format(quote_string(func_name)),
+                executor=context.get_executor(),
+                dimension=context.get_dimension(),
+                position=context.get_position(),
+                var_maps=var_maps,
+            )  # type: ignore
 
     def try_call(self, func_name, *args):  # type: (str, ...) -> int
         """
@@ -293,7 +278,7 @@ class FunctionFeature:
             with self.executor.get_locker():
                 return manager.ref(result)
         except Exception as e:
-            err = str(e)
+            err = error_message(e)
             if len(err) == 0:
                 err = "Unknown empty error"
             with self.executor.get_locker():
@@ -318,7 +303,7 @@ class FunctionFeature:
             Exception:
                 error 所指示的错误
         """
-        raise Exception("panic: {}".format(error))
+        raise Exception("panic: {}".format(native_str(error)))
 
     def callback(self, name, args):  # type: (str, dict[str, Any] | tuple) -> None
         """
@@ -349,22 +334,15 @@ class FunctionFeature:
         with self.executor.get_locker():
             context = self.executor.execute_context()
             manager = self.executor.static_builtin.manager
-            if not isinstance(args, dict) and len(args) == 0:
-                _ = self.executor.run_code(
-                    code=func,
-                    ctx="In function {}".format(json.dumps(name, ensure_ascii=False)),
-                    executor=context.get_executor(),
-                    dimension=context.get_dimension(),
-                    position=context.get_position(),
-                    require_return=False,
-                )
-            else:
-                _ = self.executor.run_code(
-                    code=func,
-                    ctx="In function {}".format(json.dumps(name, ensure_ascii=False)),
-                    executor=context.get_executor(),
-                    dimension=context.get_dimension(),
-                    position=context.get_position(),
-                    var_maps={"args": manager.ref(args)},
-                    require_return=False,
-                )
+            var_maps = {}  # type: dict[str, int | bool | float | str]
+            if isinstance(args, dict) or len(args) > 0:
+                var_maps["args"] = manager.ref(native_data(args, in_place=True))
+            _ = self.executor.run_code(
+                code=func,
+                ctx="In function {}".format(quote_string(name)),
+                executor=context.get_executor(),
+                dimension=context.get_dimension(),
+                position=context.get_position(),
+                var_maps=var_maps,
+                require_return=False,
+            )

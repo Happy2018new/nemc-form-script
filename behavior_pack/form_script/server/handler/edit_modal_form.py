@@ -5,7 +5,7 @@ TYPE_CHECKING = False
 if TYPE_CHECKING:
     from typing import Any
 
-import json
+from ...text import error_message, native_data, quote_string
 from ..feature.form import (
     MODAL_FORM_ELEMENT_TYPE_LABEL,
     MODAL_FORM_ELEMENT_TYPE_HEADER,
@@ -85,7 +85,7 @@ class EditModalFormHandler:
                 CustomCommandTriggerServerEvent 传入的字典参数
         """
         variant = args["variant"]  # type: int
-        cmdargs = args["args"]  # type: list[dict[str, Any]]
+        cmdargs = native_data(args["args"])  # type: list[dict[str, Any]]
 
         try:
             if variant == SUB_COMMAND_TYPE_APPEND:
@@ -102,7 +102,7 @@ class EditModalFormHandler:
                 args["return_msg_key"] = self.handle_title(cmdargs)
         except Exception as e:
             args["return_failed"] = True
-            args["return_msg_key"] = str(e)
+            args["return_msg_key"] = error_message(e)
 
     def _default_modal_form_element(
         self, element_raw_type
@@ -217,9 +217,7 @@ class EditModalFormHandler:
             form = self.storage.get_form(form_name)
             if form is None:
                 raise Exception(
-                    "名为 {} 的模态表单不存在".format(
-                        json.dumps(form_name, ensure_ascii=False)
-                    )
+                    "名为 {} 的模态表单不存在".format(quote_string(form_name))
                 )
             if not isinstance(form, ModalStorageForm):
                 raise Exception("commands.editmodalform.formnotmatch")
@@ -229,7 +227,7 @@ class EditModalFormHandler:
                 )
             )
             return "已成功向模态表单 {} 添加一个{}".format(
-                json.dumps(form_name, ensure_ascii=False),
+                quote_string(form_name),
                 self._modal_form_element_name(element_type),
             )
 
@@ -257,9 +255,7 @@ class EditModalFormHandler:
             form = self.storage.get_form(form_name)
             if form is None:
                 raise Exception(
-                    "名为 {} 的模态表单不存在".format(
-                        json.dumps(form_name, ensure_ascii=False)
-                    )
+                    "名为 {} 的模态表单不存在".format(quote_string(form_name))
                 )
             if not isinstance(form, ModalStorageForm):
                 raise Exception("commands.editmodalform.formnotmatch")
@@ -274,7 +270,7 @@ class EditModalFormHandler:
             )
 
             return "已成功向模态表单 {} 插入一个{}".format(
-                json.dumps(form_name, ensure_ascii=False),
+                quote_string(form_name),
                 self._modal_form_element_name(element_type),
             )
 
@@ -297,12 +293,10 @@ class EditModalFormHandler:
 
         resp = self.feature.list_modal_form_element_type(form_name)
         if len(resp) == 0:
-            return "模态表单 {} 目前没有任何元素".format(
-                json.dumps(form_name, ensure_ascii=False)
-            )
+            return "模态表单 {} 目前没有任何元素".format(quote_string(form_name))
 
         result = "模态表单 {} 目前已存在 {} 个元素: ".format(
-            json.dumps(form_name, ensure_ascii=False), len(resp)
+            quote_string(form_name), len(resp)
         )
         for i in resp:
             if i == MODAL_FORM_ELEMENT_TYPE_LABEL:
@@ -346,27 +340,21 @@ class EditModalFormHandler:
             form = self.storage.get_form(form_name)
             if form is None:
                 raise Exception(
-                    "名为 {} 的模态表单不存在".format(
-                        json.dumps(form_name, ensure_ascii=False)
-                    )
+                    "名为 {} 的模态表单不存在".format(quote_string(form_name))
                 )
             if not isinstance(form, ModalStorageForm):
                 raise Exception("commands.editmodalform.formnotmatch")
 
             if len(form.content) == 0:
                 raise Exception(
-                    "模态表单 {} 没有任何元素可供移除".format(
-                        json.dumps(form_name, ensure_ascii=False)
-                    )
+                    "模态表单 {} 没有任何元素可供移除".format(quote_string(form_name))
                 )
             if pop_action == POP_RAW_ACTION_LEFT:
                 _ = form.content.pop(0)
             elif pop_action == POP_RAW_ACTION_RIGHT:
                 _ = form.content.pop(-1)
 
-            return "已成功移除模态表单 {} 中的一个元素".format(
-                json.dumps(form_name, ensure_ascii=False)
-            )
+            return "已成功移除模态表单 {} 中的一个元素".format(quote_string(form_name))
 
     def handle_sub(self, args):  # type: (list[dict[str, Any]]) -> str
         """handle_sub 处理 sub 子命令
@@ -393,9 +381,7 @@ class EditModalFormHandler:
             form = self.storage.get_form(form_name)
             if form is None:
                 raise Exception(
-                    "名为 {} 的模态表单不存在".format(
-                        json.dumps(form_name, ensure_ascii=False)
-                    )
+                    "名为 {} 的模态表单不存在".format(quote_string(form_name))
                 )
             if not isinstance(form, ModalStorageForm):
                 raise Exception("commands.editmodalform.formnotmatch")
@@ -418,12 +404,12 @@ class EditModalFormHandler:
             if sub_action == SUB_RAW_ACTION_KEEP:
                 form.content = form.content[start_index:end_index]
                 return "已成功为模态表单 {} 的元素列表执行保留的截取操作".format(
-                    json.dumps(form_name, ensure_ascii=False)
+                    quote_string(form_name)
                 )
             elif sub_action == SUB_RAW_ACTION_DISCARD:
                 form.content = form.content[:start_index] + form.content[end_index:]
                 return "已成功为模态表单 {} 的元素列表执行丢弃的截取操作".format(
-                    json.dumps(form_name, ensure_ascii=False)
+                    quote_string(form_name)
                 )
 
             raise Exception("unreachable")
@@ -454,9 +440,7 @@ class EditModalFormHandler:
             form = self.storage.get_form(form_name)
             if form is None:
                 raise Exception(
-                    "名为 {} 的模态表单不存在".format(
-                        json.dumps(form_name, ensure_ascii=False)
-                    )
+                    "名为 {} 的模态表单不存在".format(quote_string(form_name))
                 )
             if not isinstance(form, ModalStorageForm):
                 raise Exception("commands.editmodalform.formnotmatch")
@@ -465,6 +449,4 @@ class EditModalFormHandler:
             _ = self.feature.executor.compile_cache.get_runner(real_title_code)
             form.title = real_title_code
 
-            return "已成功设置模态表单 {} 的标题文本".format(
-                json.dumps(form_name, ensure_ascii=False)
-            )
+            return "已成功设置模态表单 {} 的标题文本".format(quote_string(form_name))

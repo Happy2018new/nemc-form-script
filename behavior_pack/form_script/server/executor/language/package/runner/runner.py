@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 from __future__ import division
 
-import json
 import bisect
+from ......text import error_message, native_str, quote_string
 from .compile import CompileResult
 from .external import GameInteract, BuiltInFunction
 from .define import (
@@ -165,7 +165,7 @@ class CodeRunner:
         for key, value in var_maps.items():
             index = self._compiled.var_mapping.index_by_name(key, True)
             if index is not None:
-                variables[index] = value
+                variables[index] = native_str(value)
 
         try:
             while True:
@@ -183,7 +183,7 @@ class CodeRunner:
                         varname = self._compiled.var_mapping.name_by_index(byte_code[pc + 1])  # type: ignore
                         raise Exception(
                             "Variable {} used before assignment".format(
-                                json.dumps(varname, ensure_ascii=False)
+                                quote_string(varname)
                             )
                         )
                 elif op == 2:  # STORE_VALUE (2, VAR_INDEX)
@@ -339,17 +339,11 @@ class CodeRunner:
                     else:
                         val = builtins.get_func(byte_code[pc + 2])()  # type: ignore
                     # Do type check for the return value
+                    val = native_str(val)
                     if isinstance(val, (int, bool, float, str)):
                         _push(val)
                         pc += 3
                         continue
-                    try:
-                        if isinstance(val, unicode):  # type: ignore
-                            _push(str(val))
-                            pc += 3
-                            continue
-                    except Exception:
-                        pass
                     # Raise error if type check failed
                     raise Exception(
                         "The data type of return value from func {} must be int/bool/float/str, but got {}".format(
@@ -395,7 +389,7 @@ class CodeRunner:
                                     value
                                 )
                             )
-                        _push(interact.selector_func()(value))
+                        _push(native_str(interact.selector_func()(value)))
                         pc += 2
                     elif sub_type == 3:  # ref
                         # Get index and value
@@ -406,7 +400,7 @@ class CodeRunner:
                                     index
                                 )
                             )
-                        value = interact.ref_func()(index)
+                        value = native_str(interact.ref_func()(index))
                         # Do assertion for value type
                         ref_type = byte_code[pc + 2]
                         if ref_type == 0:  # int
@@ -451,7 +445,7 @@ class CodeRunner:
             if isinstance(e, InternalException):
                 raise e
             else:
-                self._fast_panic(self._chk_by_pc(pc), str(e))
+                self._fast_panic(self._chk_by_pc(pc), error_message(e))
                 raise Exception("unreachable")
 
         if require_return and result is None:

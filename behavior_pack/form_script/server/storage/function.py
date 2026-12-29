@@ -6,8 +6,8 @@ if TYPE_CHECKING:
     from typing import Any
 
 import threading
-from .base import StringWithHash
-from .base import StorageManager
+from .base import StorageManager, StringWithHash, named_entries
+from ...text import native_str
 
 
 class CustomFunction(StringWithHash):
@@ -85,6 +85,7 @@ class FunctionStorage:
         """
         if self._storage is None:
             return False
+        func_name = native_str(func_name)
         if func_name in self._func:
             return True
         return self.get_func(func_name) is not None
@@ -108,8 +109,7 @@ class FunctionStorage:
                 return set()
 
             assert isinstance(root, dict)
-            result = root.get("func_index", {})  # type: dict[str, bool]
-            return set(result)
+            return set(named_entries(root, "func_index"))
 
     def load_all(self):  # type: () -> FunctionStorage
         """
@@ -128,7 +128,7 @@ class FunctionStorage:
             root = manager.GetExtraData("form_system_storage")
             if not isinstance(root, dict):
                 return self
-            data = root.get("func_data", {})  # type: dict[str, dict[str, Any]]
+            data = named_entries(root, "func_data")  # type: dict[str, dict[str, Any]]
 
             for key, value in data.items():
                 self._func[key] = CustomFunction().unmarshal(value)
@@ -154,6 +154,7 @@ class FunctionStorage:
         """
         if self._storage is None:
             return None
+        func_name = native_str(func_name)
         if func_name in self._func:
             return self._func[func_name]
 
@@ -164,7 +165,7 @@ class FunctionStorage:
             if not isinstance(root, dict):
                 return None
 
-            data = root.get("func_data", {})  # type: dict[str, dict[str, Any]]
+            data = named_entries(root, "func_data")  # type: dict[str, dict[str, Any]]
             if func_name not in data:
                 return None
             func = CustomFunction().unmarshal(data[func_name])
@@ -190,6 +191,7 @@ class FunctionStorage:
         """
         if self._storage is None:
             return self
+        func_name = native_str(func_name)
         self._func[func_name] = real_func
 
         with self._storage.get_locker():
@@ -198,8 +200,8 @@ class FunctionStorage:
             root = manager.GetExtraData("form_system_storage")
             if not isinstance(root, dict):
                 root = {}  # type: dict[str, Any]
-            data = root.get("func_data", {})  # type: dict[str, dict[str, Any]]
-            index = root.get("func_index", {})  # type: dict[str, bool]
+            data = named_entries(root, "func_data")  # type: dict[str, dict[str, Any]]
+            index = named_entries(root, "func_index")  # type: dict[str, bool]
 
             data[func_name] = real_func.marshal()
             index[func_name] = True
@@ -222,6 +224,7 @@ class FunctionStorage:
         """
         if self._storage is None:
             return self
+        func_name = native_str(func_name)
         if func_name in self._func:
             del self._func[func_name]
 
@@ -231,9 +234,9 @@ class FunctionStorage:
             root = manager.GetExtraData("form_system_storage")
             if not isinstance(root, dict):
                 root = {}  # type: dict[str, Any]
-            data = root.get("func_data", {})  # type: dict[str, dict[str, Any]]
+            data = named_entries(root, "func_data")  # type: dict[str, dict[str, Any]]
 
-            index = root.get("func_index", {})  # type: dict[str, bool]
+            index = named_entries(root, "func_index")  # type: dict[str, bool]
             if func_name not in index:
                 return self
 

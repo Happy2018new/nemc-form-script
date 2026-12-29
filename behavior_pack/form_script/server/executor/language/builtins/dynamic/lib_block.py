@@ -40,7 +40,7 @@ class Block:
         funcs = {}  # type: dict[str, Callable[..., int | bool | float | str]]
 
         funcs["block.GetBlockStates"] = (
-            lambda pos_ptr, dimension_id=-1: self._manager.ref(
+            lambda pos_ptr, dimension_id=-1: self._manager.ref_data(
                 GetEngineCompFactory()
                 .CreateBlockState(GetLevelId())
                 .GetBlockStates(self._manager.deref(pos_ptr), dimension_id)
@@ -54,14 +54,14 @@ class Block:
             )
         )
         funcs["block.GetBlockEntityData"] = (
-            lambda dimension, pos_ptr: self._manager.ref(
+            lambda dimension, pos_ptr: self._manager.ref_data(
                 GetEngineCompFactory()
                 .CreateBlockInfo(GetLevelId())
                 .GetBlockEntityData(dimension, self._manager.deref(pos_ptr))
             )
         )
         funcs["block.GetBlockTileEntityCustomData"] = (
-            lambda player_id, pos_ptr, key, dimension_id=-1: self._manager.ref(
+            lambda player_id, pos_ptr, key, dimension_id=-1: self._manager.ref_data(
                 GetEngineCompFactory()
                 .CreateBlockInfo(player_id)
                 .GetBlockTileEntityCustomData(
@@ -70,7 +70,7 @@ class Block:
             )
         )
         funcs["block.GetBlockTileEntityWholeCustomData"] = (
-            lambda player_id, pos_ptr, dimension_id=-1: self._manager.ref(
+            lambda player_id, pos_ptr, dimension_id=-1: self._manager.ref_data(
                 GetEngineCompFactory()
                 .CreateBlockInfo(player_id)
                 .GetBlockTileEntityWholeCustomData(
@@ -79,13 +79,13 @@ class Block:
             )
         )
         funcs["block.GetCommandBlock"] = (
-            lambda pos_ptr, dimension_id: self._manager.ref(
+            lambda pos_ptr, dimension_id: self._manager.ref_data(
                 GetEngineCompFactory()
                 .CreateBlockEntity(GetLevelId())
                 .GetCommandBlock(self._manager.deref(pos_ptr), dimension_id)
             )
         )
-        funcs["block.GetFrameItem"] = lambda pos_ptr, dimension_id: self._manager.ref(
+        funcs["block.GetFrameItem"] = lambda pos_ptr, dimension_id: self._manager.ref_data(
             GetEngineCompFactory()
             .CreateBlockEntity(GetLevelId())
             .GetFrameItem(self._manager.deref(pos_ptr), dimension_id)
@@ -120,7 +120,7 @@ class Block:
             )
         )
         funcs["block.GetBrewingStandSlotItem"] = (
-            lambda player_id, slot, pos_ptr, dimension_id: self._manager.ref(
+            lambda player_id, slot, pos_ptr, dimension_id: self._manager.ref_data(
                 GetEngineCompFactory()
                 .CreateItem(player_id)
                 .GetBrewingStandSlotItem(
@@ -143,7 +143,7 @@ class Block:
             )
         )
         funcs["block.GetContainerItem"] = (
-            lambda pos_ptr, slot_pos, dimension_id=-1, get_user_data=False: self._manager.ref(
+            lambda pos_ptr, slot_pos, dimension_id=-1, get_user_data=False: self._manager.ref_data(
                 GetEngineCompFactory()
                 .CreateItem(GetLevelId())
                 .GetContainerItem(
@@ -159,21 +159,21 @@ class Block:
             )
         )
         funcs["block.GetEnderChestItem"] = (
-            lambda player_id, slot_pos, get_user_data=False: self._manager.ref(
+            lambda player_id, slot_pos, get_user_data=False: self._manager.ref_data(
                 GetEngineCompFactory()
                 .CreateItem(player_id)
                 .GetEnderChestItem(player_id, slot_pos, get_user_data)
             )
         )
         funcs["block.GetInputSlotItem"] = (
-            lambda pos_ptr, dimension_id=-1: self._manager.ref(
+            lambda pos_ptr, dimension_id=-1: self._manager.ref_data(
                 GetEngineCompFactory()
                 .CreateItem(GetLevelId())
                 .GetInputSlotItem(self._manager.deref(pos_ptr), dimension_id)
             )
         )
         funcs["block.GetOutputSlotItem"] = (
-            lambda pos_ptr, dimension_id=-1: self._manager.ref(
+            lambda pos_ptr, dimension_id=-1: self._manager.ref_data(
                 GetEngineCompFactory()
                 .CreateItem(GetLevelId())
                 .GetOutputSlotItem(self._manager.deref(pos_ptr), dimension_id)
@@ -208,7 +208,7 @@ class Block:
             )
         )
         funcs["block.GetSignTextStyle"] = (
-            lambda pos_ptr, dimension_id, side=0: self._manager.ref(
+            lambda pos_ptr, dimension_id, side=0: self._manager.ref_data(
                 GetEngineCompFactory()
                 .CreateBlockEntity(GetLevelId())
                 .GetSignTextStyle(self._manager.deref(pos_ptr), dimension_id, side)

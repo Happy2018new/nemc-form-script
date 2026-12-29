@@ -7,6 +7,7 @@ if TYPE_CHECKING:
 
 import json
 from .lib_object import BaseManager
+from ......text import native_data, native_str
 
 
 class JSON:
@@ -76,10 +77,12 @@ class JSON:
 
         separators = None  # type: tuple[str, str] | None
         if separators_ptr is not None and separators_ptr != 0:
-            separators = self._manager.deref(separators_ptr)
+            separators = native_data(self._manager.deref(separators_ptr))
 
-        return json.dumps(
-            obj,
+        # Python 2 compares keys and concatenates separators before yielding chunks
+        if sort_keys or separators is not None:
+            obj = native_data(obj)
+        encoder = json.JSONEncoder(
             skipkeys=skipkeys,
             ensure_ascii=ensure_ascii,
             check_circular=check_circular,
@@ -88,6 +91,8 @@ class JSON:
             separators=separators,
             sort_keys=sort_keys,
         )
+        # The encoder may yield both str and unicode on Python 2
+        return "".join(native_str(part) for part in encoder.iterencode(obj))
 
     def loads(self, string):  # type: (str) -> int
         """
@@ -100,7 +105,7 @@ class JSON:
         Returns:
             int: 解析后所得映射的指针
         """
-        return self._manager.ref(json.loads(string))
+        return self._manager.ref(self.fix_object(json.loads(string)))
 
     def fix_object(self, obj):  # type: (Any) -> Any
         """
@@ -116,28 +121,14 @@ class JSON:
         Returns:
             Any: 修正后所得的对象
         """
-        if isinstance(obj, (int, float, bool)):
-            return obj
-        if obj is None:
-            return None
-
-        if isinstance(obj, str):
-            return str(obj)
-        try:
-            if isinstance(obj, unicode):  # type: ignore
-                return str(obj)
-        except Exception:
-            pass
-
         if isinstance(obj, list):
             for index, value in enumerate(obj):
                 obj[index] = self.fix_object(value)
-        if isinstance(obj, dict):
-            for key in list(obj.keys()):
-                value = obj[key]
-                del obj[key]
-                obj[str(key)] = self.fix_object(value)
-        return obj
+        elif isinstance(obj, dict):
+            for key in list(obj):
+                value = obj.pop(key)
+                obj[str(native_str(key))] = self.fix_object(value)
+        return native_str(obj)
 
     def build_func(
         self,
@@ -154,9 +145,11 @@ class JSON:
         funcs = {}  # type: dict[str, Callable[..., int | bool | float | str]]
 
         funcs["json.dumps"] = self.dumps
-        funcs["json.fast_dumps"] = lambda obj: json.dumps(obj, ensure_ascii=False)
+        funcs["json.fast_dumps"] = lambda obj: json.dumps(
+            native_data(obj), ensure_ascii=False
+        )
         funcs["json.loads"] = self.loads
-        funcs["json.fast_loads"] = lambda string: json.loads(string)
+        funcs["json.fast_loads"] = lambda string: self.fix_object(json.loads(string))
         funcs["json.fix_object"] = lambda ptr: self._manager.ref(
             self.fix_object(self._manager.deref(ptr))
         )

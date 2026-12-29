@@ -7,6 +7,7 @@ if TYPE_CHECKING:
 
 from ..storage.base import StringWithHash
 from ..executor.cache import CompileCache
+from ...text import error_message, native_data
 
 SUB_COMMAND_TYPE_COMPILE = 1
 SUB_COMMAND_TYPE_QUERY = 2
@@ -40,7 +41,7 @@ class CompileCacheHandler:
                 CustomCommandTriggerServerEvent 传入的字典参数
         """
         variant = args["variant"]  # type: int
-        cmdargs = args["args"]  # type: list[dict[str, Any]]
+        cmdargs = native_data(args["args"])  # type: list[dict[str, Any]]
 
         try:
             if variant == SUB_COMMAND_TYPE_COMPILE:
@@ -51,7 +52,7 @@ class CompileCacheHandler:
                 args["return_msg_key"] = self.handle_set(cmdargs)
         except Exception as e:
             args["return_failed"] = True
-            args["return_msg_key"] = str(e)
+            args["return_msg_key"] = error_message(e)
 
     def handle_compile(self, args):  # type: (list[dict[str, Any]]) -> str
         """handle_compile 处理 compile 子命令

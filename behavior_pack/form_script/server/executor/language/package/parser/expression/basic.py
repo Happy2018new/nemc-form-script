@@ -98,8 +98,7 @@ class ExpressionLiteral(ExpressionElement):
                 否则，它指示变量，或对复杂表达式的强制类型转换，所以它需要是复杂表达式或变量。
                 对于变量，我们通过字符串来表示变量的名字，因此 element_payload 在此时应是字符串
         """
-        self.element_id = element_id
-        self.element_payload = element_payload
+        ExpressionElement.__init__(self, element_id, element_payload)
 
     def parse(
         self, reader, layer=0

@@ -6,6 +6,7 @@ if TYPE_CHECKING:
     from typing import Any
 
 from .option import OptionString, OptionInt
+from ..text import native_str
 
 PACKET_NAME_UPDATE_FORM_STYLE = "packet.UpdateFormStyle"
 PACKET_NAME_MODAL_FORM_REQUEST = "packet.ModalFormRequest"
@@ -402,7 +403,7 @@ class CustomFunctionCall(BasePacket):
         if not isinstance(data, dict):
             return self
 
-        func_name = data.get("FuncName", "")
+        func_name = native_str(data.get("FuncName", ""))
         func_args = data.get("FuncArgs", "")
 
         if isinstance(func_name, str):

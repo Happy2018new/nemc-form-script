@@ -39,7 +39,7 @@ class Item:
         """
         funcs = {}  # type: dict[str, Callable[..., int | bool | float | str]]
 
-        funcs["item.GetAllEnchantsInfo"] = lambda: self._manager.ref(
+        funcs["item.GetAllEnchantsInfo"] = lambda: self._manager.ref_data(
             GetEngineCompFactory().CreateItem(GetLevelId()).GetAllEnchantsInfo()
         )
         funcs["item.GetItemDurability"] = (
@@ -50,7 +50,7 @@ class Item:
             )
         )
         funcs["item.GetItemInfoByBlockName"] = (
-            lambda block_name, aux_value=0, is_legacy=True: self._manager.ref(
+            lambda block_name, aux_value=0, is_legacy=True: self._manager.ref_data(
                 GetEngineCompFactory()
                 .CreateItem(GetLevelId())
                 .GetItemInfoByBlockName(block_name, aux_value, is_legacy)

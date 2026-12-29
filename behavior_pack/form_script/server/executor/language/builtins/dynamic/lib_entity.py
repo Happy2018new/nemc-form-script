@@ -94,12 +94,12 @@ class Entity:
         funcs["entity.GetEngineTypeStr"] = lambda entity_id: self._manager.ref(
             GetEngineCompFactory().CreateEngineType(entity_id).GetEngineTypeStr()
         )
-        funcs["entity.GetEntityDefinitions"] = lambda entity_id: self._manager.ref(
+        funcs["entity.GetEntityDefinitions"] = lambda entity_id: self._manager.ref_data(
             GetEngineCompFactory()
             .CreateEntityDefinitions(entity_id)
             .GetEntityDefinitions()
         )
-        funcs["entity.GetEntityNBTTags"] = lambda entity_id: self._manager.ref(
+        funcs["entity.GetEntityNBTTags"] = lambda entity_id: self._manager.ref_data(
             GetEngineCompFactory().CreateEntityDefinitions(entity_id).GetEntityNBTTags()
         )
         funcs["entity.GetAuxValue"] = lambda entity_id: self._manager.ref(
@@ -119,13 +119,13 @@ class Entity:
                 .ChangeEntityDimension(dimension_id, self._manager.deref(pos_ptr))
             )
         )
-        funcs["entity.GetAllComponentsName"] = lambda entity_id: self._manager.ref(
+        funcs["entity.GetAllComponentsName"] = lambda entity_id: self._manager.ref_data(
             GetEngineCompFactory()
             .CreateEntityComponent(entity_id)
             .GetAllComponentsName()
         )
         funcs["entity.GetAllModifiers"] = (
-            lambda entity_id, attr_type: self._manager.ref(
+            lambda entity_id, attr_type: self._manager.ref_data(
                 GetEngineCompFactory().CreateAttr(entity_id).GetAllModifiers(attr_type)
             )
         )
@@ -142,7 +142,7 @@ class Entity:
             GetEngineCompFactory().CreateEntityDefinitions(entity_id).GetDeathTime()
         )
         funcs["entity.GetEntitiesBySelector"] = (
-            lambda entity_id, command: self._manager.ref(
+            lambda entity_id, command: self._manager.ref_data(
                 GetEngineCompFactory()
                 .CreateEntityComponent(entity_id)
                 .GetEntitiesBySelector(command)
@@ -163,7 +163,7 @@ class Entity:
             .CreateEntityDefinitions(entity_id)
             .GetEntityFallDistance()
         )
-        funcs["entity.GetEntityLinksTag"] = lambda entity_id: self._manager.ref(
+        funcs["entity.GetEntityLinksTag"] = lambda entity_id: self._manager.ref_data(
             GetEngineCompFactory()
             .CreateEntityDefinitions(entity_id)
             .GetEntityLinksTag()
@@ -177,7 +177,7 @@ class Entity:
         funcs["entity.GetGravity"] = lambda entity_id: self._manager.ref(
             GetEngineCompFactory().CreateGravity(entity_id).GetGravity()
         )
-        funcs["entity.GetLoadActors"] = lambda: self._manager.ref(
+        funcs["entity.GetLoadActors"] = lambda: self._manager.ref_data(
             GetEngineCompFactory().CreateGame(GetLevelId()).GetLoadActors()
         )
         funcs["entity.GetMarkVariant"] = lambda entity_id: self._manager.ref(
@@ -212,7 +212,7 @@ class Entity:
         funcs["entity.GetTradeLevel"] = lambda entity_id: self._manager.ref(
             GetEngineCompFactory().CreateEntityDefinitions(entity_id).GetTradeLevel()
         )
-        funcs["entity.GetTypeFamily"] = lambda entity_id: self._manager.ref(
+        funcs["entity.GetTypeFamily"] = lambda entity_id: self._manager.ref_data(
             GetEngineCompFactory().CreateAttr(entity_id).GetTypeFamily()
         )
         funcs["entity.GetUnitBubbleAirSupply"] = lambda: self._manager.ref(
@@ -437,7 +437,7 @@ class Entity:
         funcs["entity.GetBlockControlAi"] = lambda entity_id: self._manager.ref(
             GetEngineCompFactory().CreateControlAi(entity_id).GetBlockControlAi()
         )
-        funcs["entity.GetComponents"] = lambda entity_id: self._manager.ref(
+        funcs["entity.GetComponents"] = lambda entity_id: self._manager.ref_data(
             GetEngineCompFactory().CreateEntityEvent(entity_id).GetComponents()
         )
         funcs["entity.GetJumpPower"] = lambda entity_id: self._manager.ref(
@@ -559,7 +559,7 @@ class Entity:
                 .AddEffectToEntity(effect_name, duration, amplifier, show_particles)
             )
         )
-        funcs["entity.GetAllEffects"] = lambda entity_id: self._manager.ref(
+        funcs["entity.GetAllEffects"] = lambda entity_id: self._manager.ref_data(
             GetEngineCompFactory().CreateEffect(entity_id).GetAllEffects()
         )
         funcs["entity.HasEffect"] = lambda entity_id, effect_name: self._manager.ref(
@@ -573,19 +573,19 @@ class Entity:
             )
         )
         funcs["entity.GetEntityItem"] = (
-            lambda entity_id, pos_type, slot_pos, get_user_data=False: self._manager.ref(
+            lambda entity_id, pos_type, slot_pos, get_user_data=False: self._manager.ref_data(
                 GetEngineCompFactory()
                 .CreateItem(entity_id)
                 .GetEntityItem(pos_type, slot_pos, get_user_data)
             )
         )
         funcs["entity.GetEquItemEnchant"] = (
-            lambda player_id, slot_pos: self._manager.ref(
+            lambda player_id, slot_pos: self._manager.ref_data(
                 GetEngineCompFactory().CreateItem(player_id).GetEquItemEnchant(slot_pos)
             )
         )
         funcs["entity.GetEquItemModEnchant"] = (
-            lambda player_id, slot_pos: self._manager.ref(
+            lambda player_id, slot_pos: self._manager.ref_data(
                 GetEngineCompFactory()
                 .CreateItem(player_id)
                 .GetEquItemModEnchant(slot_pos)
@@ -594,10 +594,10 @@ class Entity:
         funcs["entity.CleanExtraData"] = lambda entity_id, key: self._manager.ref(
             GetEngineCompFactory().CreateExtraData(entity_id).CleanExtraData(key)
         )
-        funcs["entity.GetExtraData"] = lambda entity_id, key: self._manager.ref(
+        funcs["entity.GetExtraData"] = lambda entity_id, key: self._manager.ref_data(
             GetEngineCompFactory().CreateExtraData(entity_id).GetExtraData(key)
         )
-        funcs["entity.GetWholeExtraData"] = lambda entity_id: self._manager.ref(
+        funcs["entity.GetWholeExtraData"] = lambda entity_id: self._manager.ref_data(
             GetEngineCompFactory().CreateExtraData(entity_id).GetWholeExtraData()
         )
         funcs["entity.SaveExtraData"] = lambda entity_id: self._manager.ref(
@@ -620,7 +620,7 @@ class Entity:
         funcs["entity.EntityHasTag"] = lambda entity_id, tag: self._manager.ref(
             GetEngineCompFactory().CreateTag(entity_id).EntityHasTag(tag)
         )
-        funcs["entity.GetEntityTags"] = lambda entity_id: self._manager.ref(
+        funcs["entity.GetEntityTags"] = lambda entity_id: self._manager.ref_data(
             GetEngineCompFactory().CreateTag(entity_id).GetEntityTags()
         )
         funcs["entity.RemoveEntityTag"] = lambda entity_id, tag: self._manager.ref(

@@ -6,12 +6,32 @@ if TYPE_CHECKING:
     from typing import Any
 
 import threading
-from .base import StringWithHash
-from .base import StorageManager
+from .base import StorageManager, StringWithHash, named_entries
 from ...formal.base import Marshaler
+from ...text import native_data, native_str
 
 
 EMPTY_STRING_WITH_HASH = StringWithHash()
+
+
+def _event_entries(
+    root, key
+):  # type: (dict[str, Any], str) -> dict[str, dict[str, Any]]
+    """
+    _event_entries 从 root 中取得 key 所指示的事件数据，
+    并将事件名及各事件下的函数名转换为 str 类型的字符串
+
+    Args:
+        root (dict[str, Any]): 从底层存储取得的数据
+        key (str): 事件数据在 root 中的键
+
+    Returns:
+        dict[str, dict[str, Any]]:
+            以事件名为键，事件下各函数的映射为值的字典。
+            如果 key 不存在，则返回一个空字典
+    """
+    events = root.get(key, {})
+    return {native_str(name): named_entries(events, name) for name in events}
 
 
 class EventFuncData(Marshaler):
@@ -128,6 +148,7 @@ class EventStorage:
         """
         if self._storage is None:
             return None
+        func_name = native_str(func_name)
         index = self.func_index()
         if func_name in index:
             return index[func_name]
@@ -154,7 +175,7 @@ class EventStorage:
                 return {}
 
             assert isinstance(root, dict)
-            result = root.get("event_all_index", {})  # type: dict[str, dict[str, bool]]
+            result = _event_entries(root, "event_all_index")
             return {key: set(value) for key, value in result.items()}
 
     def func_index(self):  # type: () -> dict[str, str]
@@ -178,7 +199,7 @@ class EventStorage:
                 return {}
 
             assert isinstance(root, dict)
-            return root.get("event_func_index", {})
+            return native_data(root.get("event_func_index", {}))
 
     def load_all(self):  # type: () -> EventStorage
         """
@@ -197,9 +218,7 @@ class EventStorage:
             root = manager.GetExtraData("form_system_storage")
             if not isinstance(root, dict):
                 return self
-            data = root.get(
-                "event_data", {}
-            )  # type: dict[str, dict[str, dict[str, Any]]]
+            data = _event_entries(root, "event_data")
 
             for key, value in data.items():
                 event = {}  # type: dict[str, EventFuncData]
@@ -228,6 +247,7 @@ class EventStorage:
         """
         if self._storage is None:
             return None
+        event_name = native_str(event_name)
         if event_name in self._event:
             return self._event[event_name]
 
@@ -238,9 +258,7 @@ class EventStorage:
             if not isinstance(root, dict):
                 return None
 
-            data = root.get(
-                "event_data", {}
-            )  # type: dict[str, dict[str, dict[str, Any]]]
+            data = _event_entries(root, "event_data")
             if event_name not in data:
                 return None
 
@@ -273,6 +291,8 @@ class EventStorage:
         if self._storage is None:
             return self
 
+        event_name = native_str(event_name)
+        func_name = native_str(func_name)
         funcs = self._event.get(event_name, {})  # type: dict[str, EventFuncData]
         funcs[func_name] = func_data
         self._event[event_name] = funcs
@@ -284,21 +304,17 @@ class EventStorage:
             if not isinstance(root, dict):
                 root = {}  # type: dict[str, Any]
 
-            func_index = root.get("event_func_index", {})  # type: dict[str, str]
+            func_index = native_data(root.get("event_func_index", {}))
             func_index[func_name] = event_name
             root["event_func_index"] = func_index
 
-            all_index = root.get(
-                "event_all_index", {}
-            )  # type: dict[str, dict[str, bool]]
+            all_index = _event_entries(root, "event_all_index")
             index = all_index.get(event_name, {})  # type: dict[str, bool]
             index[func_name] = True
             all_index[event_name] = index
             root["event_all_index"] = all_index
 
-            data = root.get(
-                "event_data", {}
-            )  # type: dict[str, dict[str, dict[str, Any]]]
+            data = _event_entries(root, "event_data")
             event = data.get(event_name, {})  # type: dict[str, dict[str, Any]]
             event[func_name] = func_data.marshal()
             data[event_name] = event
@@ -323,6 +339,7 @@ class EventStorage:
         if self._storage is None:
             return False
 
+        func_name = native_str(func_name)
         with self._storage.get_locker():
             manager = self._storage.get_storage()
 
@@ -330,16 +347,12 @@ class EventStorage:
             if not isinstance(root, dict):
                 root = {}  # type: dict[str, Any]
 
-            func_index = root.get("event_func_index", {})  # type: dict[str, str]
+            func_index = native_data(root.get("event_func_index", {}))
             if func_name not in func_index:
                 return False
 
-            data = root.get(
-                "event_data", {}
-            )  # type: dict[str, dict[str, dict[str, Any]]]
-            all_index = root.get(
-                "event_all_index", {}
-            )  # type: dict[str, dict[str, bool]]
+            data = _event_entries(root, "event_data")
+            all_index = _event_entries(root, "event_all_index")
 
             for key, value in list(data.items()):
                 if func_name in value:

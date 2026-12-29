@@ -6,6 +6,7 @@ if TYPE_CHECKING:
     from typing import Any
 
 from .base import Marshaler, BaseForm
+from ..text import TEXT_TYPE, native_str
 
 
 class ModalFormElement(Marshaler):
@@ -54,7 +55,7 @@ class ModalFormElementLabel(ModalFormElement):
         if not isinstance(data, dict):
             return self
 
-        text = data.get("text", "")
+        text = native_str(data.get("text", ""))
         if isinstance(text, str):
             self.text = text
         return self
@@ -102,7 +103,7 @@ class ModalFormElementHeader(ModalFormElement):
         if not isinstance(data, dict):
             return self
 
-        text = data.get("text", "")
+        text = native_str(data.get("text", ""))
         if isinstance(text, str):
             self.text = text
         return self
@@ -212,10 +213,10 @@ class ModalFormElementInput(ModalFormElement):
         if not isinstance(data, dict):
             return self
 
-        text = data.get("text", "")
-        default = data.get("default", "")
-        place_holder = data.get("placeholder", "")
-        tooltip = data.get("tooltip", "")
+        text = native_str(data.get("text", ""))
+        default = native_str(data.get("default", ""))
+        place_holder = native_str(data.get("placeholder", ""))
+        tooltip = native_str(data.get("tooltip", ""))
 
         if isinstance(text, str):
             self.text = text
@@ -290,9 +291,9 @@ class ModalFormElementToggle(ModalFormElement):
         if not isinstance(data, dict):
             return self
 
-        text = data.get("text", "")
+        text = native_str(data.get("text", ""))
         default = data.get("default", False)
-        tooltip = data.get("tooltip", "")
+        tooltip = native_str(data.get("tooltip", ""))
 
         if isinstance(text, str):
             self.text = text
@@ -373,15 +374,17 @@ class ModalFormElementDropdown(ModalFormElement):
         if not isinstance(data, dict):
             return self
 
-        text = data.get("text", "")
+        text = native_str(data.get("text", ""))
         options = data.get("options", [])
         default = data.get("default", 0)
-        tooltip = data.get("tooltip", "")
+        tooltip = native_str(data.get("tooltip", ""))
 
         if isinstance(text, str):
             self.text = text
         if isinstance(options, list):
-            self.options = [i for i in options if isinstance(i, str)]
+            self.options = [
+                native_str(i) for i in options if isinstance(i, (str, TEXT_TYPE))
+            ]
         if not isinstance(default, bool) and isinstance(default, (int, bool)):
             self.default = int(default)
         if isinstance(tooltip, str):
@@ -472,12 +475,12 @@ class ModalFormElementSlider(ModalFormElement):
         if not isinstance(data, dict):
             return self
 
-        text = data.get("text", "")
+        text = native_str(data.get("text", ""))
         min_val = data.get("min", 0.0)
         max_val = data.get("max", 1.0)
         step = data.get("step", 1.0)
         default = data.get("default", 0.0)
-        tooltip = data.get("tooltip", "")
+        tooltip = native_str(data.get("tooltip", ""))
 
         if isinstance(text, str):
             self.text = text
@@ -564,15 +567,17 @@ class ModalFormElementStepSlider(ModalFormElement):
         if not isinstance(data, dict):
             return self
 
-        text = data.get("text", "")
+        text = native_str(data.get("text", ""))
         steps = data.get("steps", [])
         default = data.get("default", 0)
-        tooltip = data.get("tooltip", "")
+        tooltip = native_str(data.get("tooltip", ""))
 
         if isinstance(text, str):
             self.text = text
         if isinstance(steps, list):
-            self.steps = [i for i in steps if isinstance(i, str)]
+            self.steps = [
+                native_str(i) for i in steps if isinstance(i, (str, TEXT_TYPE))
+            ]
         if not isinstance(default, bool) and isinstance(default, (int, float)):
             self.default = int(default)
         if isinstance(tooltip, str):
@@ -652,7 +657,7 @@ class ModalForm(BaseForm):
         if not isinstance(data, dict):
             return self
 
-        title = data.get("title", "")
+        title = native_str(data.get("title", ""))
         if isinstance(title, str):
             self.title = title
 
@@ -663,7 +668,7 @@ class ModalForm(BaseForm):
             if not isinstance(i, dict):
                 continue
 
-            element_type = i.get("type", "")
+            element_type = native_str(i.get("type", ""))
             if not isinstance(element_type, str):
                 continue
             if len(element_type) == 0:

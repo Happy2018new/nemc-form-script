@@ -6,7 +6,8 @@ if TYPE_CHECKING:
     from typing import Any
 
 import threading
-from .base import StorageManager
+from .base import StorageManager, named_entries
+from ...text import native_str
 from .form_struct.base import BaseForm
 from .form_struct.long import LongForm
 from .form_struct.popup import PopupForm
@@ -64,6 +65,7 @@ class FormStorage:
         if self._storage is None:
             return None
 
+        form_name = native_str(form_name)
         if form_name in self._form:
             form = self._form[form_name]
         else:
@@ -107,9 +109,7 @@ class FormStorage:
                 return result
 
             assert isinstance(root, dict)
-            index = root.get("form_index", {})  # type: dict[str, int]
-            for key, value in index.items():
-                result[key] = value
+            result.update(named_entries(root, "form_index"))
 
             return result
 
@@ -131,8 +131,8 @@ class FormStorage:
             if not isinstance(root, dict):
                 return self
 
-            data = root.get("form_data", {})  # type: dict[str, dict[str, Any]]
-            index = root.get("form_index", {})  # type: dict[str, int]
+            data = named_entries(root, "form_data")  # type: dict[str, dict[str, Any]]
+            index = named_entries(root, "form_index")  # type: dict[str, int]
 
             for key, value in data.items():
                 if key in self._form:
@@ -165,6 +165,7 @@ class FormStorage:
         """
         if self._storage is None:
             return None
+        form_name = native_str(form_name)
         if form_name in self._form:
             return self._form[form_name]
 
@@ -175,11 +176,11 @@ class FormStorage:
             if not isinstance(root, dict):
                 return None
 
-            index = root.get("form_index", {})  # type: dict[str, int]
+            index = named_entries(root, "form_index")  # type: dict[str, int]
             if form_name not in index:
                 return None
 
-            data = root.get("form_data", {})  # type: dict[str, dict[str, Any]]
+            data = named_entries(root, "form_data")  # type: dict[str, dict[str, Any]]
             form_data = data[form_name]  # type: dict[str, Any]
             form_type = index[form_name]  # type: int
 
@@ -206,7 +207,7 @@ class FormStorage:
         Returns:
             FormStorage: 返回 FormStorage 本身
         """
-        self._form[form_name] = real_form
+        self._form[native_str(form_name)] = real_form
         return self
 
     def save_form(
@@ -233,6 +234,7 @@ class FormStorage:
         if self._storage is None:
             return self
 
+        form_name = native_str(form_name)
         if real_form is None and form_name not in self._form:
             return self
         if real_form is not None:
@@ -244,8 +246,8 @@ class FormStorage:
             root = manager.GetExtraData("form_system_storage")
             if not isinstance(root, dict):
                 root = {}  # type: dict[str, Any]
-            data = root.get("form_data", {})  # type: dict[str, dict[str, Any]]
-            index = root.get("form_index", {})  # type: dict[str, int]
+            data = named_entries(root, "form_data")  # type: dict[str, dict[str, Any]]
+            index = named_entries(root, "form_index")  # type: dict[str, int]
 
             form_cls = self._form[form_name]
             form_data = form_cls.marshal()
@@ -277,6 +279,7 @@ class FormStorage:
         """
         if self._storage is None:
             return self
+        form_name = native_str(form_name)
         if form_name in self._form:
             del self._form[form_name]
 
@@ -286,9 +289,9 @@ class FormStorage:
             root = manager.GetExtraData("form_system_storage")
             if not isinstance(root, dict):
                 root = {}  # type: dict[str, Any]
-            data = root.get("form_data", {})  # type: dict[str, dict[str, Any]]
+            data = named_entries(root, "form_data")  # type: dict[str, dict[str, Any]]
 
-            index = root.get("form_index", {})  # type: dict[str, int]
+            index = named_entries(root, "form_index")  # type: dict[str, int]
             if form_name not in index:
                 return self
 

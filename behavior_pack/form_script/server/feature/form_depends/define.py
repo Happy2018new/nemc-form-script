@@ -2,6 +2,7 @@
 from __future__ import division
 
 import json
+from ....text import native_str
 from ...storage.base import StringWithHash
 from ....packet.packet import ModalFormResponse
 from ....formal.base import BaseForm as BaseFormalForm
@@ -128,16 +129,10 @@ class FormalWithCallback:
                     if resp[index] is not None:
                         return None
                 elif isinstance(value, ModalFormalFormElementInput):
-                    val = resp[index]
-                    if isinstance(val, str):
-                        continue
-                    try:
-                        if isinstance(val, unicode):  # type: ignore
-                            resp[index] = str(val)
-                            continue
-                    except Exception:
-                        pass
-                    return None
+                    val = native_str(resp[index])
+                    if not isinstance(val, str):
+                        return None
+                    resp[index] = val
                 elif isinstance(value, ModalFormalFormElementToggle):
                     if not isinstance(resp[index], bool):
                         return None

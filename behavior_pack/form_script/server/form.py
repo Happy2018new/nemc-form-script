@@ -6,6 +6,7 @@ if TYPE_CHECKING:
     from typing import Any, Callable
 
 from .cmd import CommandHandlers
+from ..text import native_str
 from .storage.base import StorageManager
 from .storage.form import FormStorage
 from .storage.function import FunctionStorage
@@ -178,7 +179,7 @@ class FormSystem(ServerSystem):
                 ServerChatEvent 传入的字典参数
         """
         player_id = args["playerId"]  # type: str
-        message = args["message"]  # type: str
+        message = native_str(args["message"])  # type: str
 
         engine_comp, level_id = GetEngineCompFactory(), GetLevelId()
         abilities = engine_comp.CreatePlayer(player_id).GetPlayerAbilities()

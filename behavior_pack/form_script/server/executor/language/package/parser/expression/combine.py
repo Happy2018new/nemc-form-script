@@ -5,7 +5,7 @@ TYPE_CHECKING = False
 if TYPE_CHECKING:
     from typing import Any
 
-import json
+from .......text import quote_string
 from .define import (
     ExpressionElement,
     CONTEXT_PARSE_ASSIGN,
@@ -210,14 +210,14 @@ class ExpressionCombine(ExpressionElement):
         if "'" in token.token_payload or '"' in token.token_payload:
             raise Exception(
                 "try_parse_var: Syntax error: Variable name should not contain quotes; token.token_payload={}".format(
-                    json.dumps(token.token_payload, ensure_ascii=False)
+                    quote_string(token.token_payload)
                 )
             )
         if ORD_ZERO <= ord(token.token_payload[0]) <= ORD_NINE:
             raise Exception(
                 "try_parse_var: Syntax error: Variable name should not start with number ({}); token.token_payload={}".format(
                     token.token_payload[0],
-                    json.dumps(token.token_payload, ensure_ascii=False),
+                    quote_string(token.token_payload),
                 )
             )
 

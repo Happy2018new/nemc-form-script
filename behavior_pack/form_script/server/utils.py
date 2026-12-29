@@ -8,7 +8,7 @@ except Exception:
 
     md5 = _md5.new  # type: ignore
 
-import json
+from ..text import native_str, quote_string
 from mod.server.extraServerApi import GetEngineCompFactory, GetLevelId
 
 ENTITY_ENGINE_TYPE_STR_TO_RAW_NAME = {
@@ -170,10 +170,7 @@ def disconnect_player(player_id, reason):  # type: (str, str) -> None
         return
 
     _ = engine_comp.CreateCommand(GetLevelId()).SetCommand(
-        "kick {} {}".format(
-            json.dumps(player_name, ensure_ascii=False),
-            reason,
-        ),
+        "kick {} {}".format(quote_string(player_name), native_str(reason)),
         player_id,
         False,
     )

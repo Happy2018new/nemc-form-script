@@ -24,6 +24,7 @@ from .language.builtins import (
 )
 from ..utils import get_entity_name
 from ..storage.base import StringWithHash
+from ...text import native_str
 
 
 class ExecutorNormalException(Exception):
@@ -43,7 +44,8 @@ class ExecutorNormalException(Exception):
             err (Exception):
                 代码执行时的原始错误
         """
-        Exception.__init__(self, *err.args)
+        Exception.__init__(self, *(native_str(arg) for arg in err.args))
+        ctx = native_str(ctx)
         if isinstance(err, ExecutorNormalException):
             self.ctx = err.ctx if len(err.ctx) > 0 else ctx
         else:
@@ -170,12 +172,12 @@ class GameCodeExecutor:
         entities = (
             GetEngineCompFactory()
             .CreateEntityComponent(executor)
-            .GetEntitiesBySelector(target)
+            .GetEntitiesBySelector(native_str(target))
         )
         if entities is None:
             return ""
 
-        result = [get_entity_name(i) for i in entities]
+        result = [native_str(get_entity_name(i)) for i in entities]
         return ", ".join(result)
 
     def _score(self, target, scoreboard):  # type: (str, str) -> int
@@ -211,12 +213,13 @@ class GameCodeExecutor:
         if len(scoreboard) == 0:
             return 0
 
+        scoreboard = native_str(scoreboard)
         if target.strip() == "*":
             target = "@s"
         resp = (
             GetEngineCompFactory()
             .CreateEntityComponent(executor)
-            .GetEntitiesBySelector(target)
+            .GetEntitiesBySelector(native_str(target))
         )
         if resp is None or len(resp) == 0:
             return 0
@@ -228,7 +231,7 @@ class GameCodeExecutor:
                 continue
             for scores in player_with_scores.get("scoreList", []):
                 assert isinstance(scores, dict)
-                if scores.get("name", "") == scoreboard:
+                if native_str(scores.get("name", "")) == scoreboard:
                     result += scores.get("value", 0)
         return result
 
@@ -263,7 +266,7 @@ class GameCodeExecutor:
         dim_name = context.dimension_name()
         position = context.get_position()
         final_cmd = "execute as @s at @s in {} positioned {} {} {} run {}".format(
-            dim_name, position[0], position[1], position[2], command
+            dim_name, position[0], position[1], position[2], native_str(command)
         )
 
         result = self._cmd_comp.SetCommand(final_cmd, selector, showOutput=False)
@@ -434,5 +437,5 @@ class GameCodeExecutor:
         """
         assert self._built_in_func is not None
         for key, value in funcs.items():
-            self._built_in_func.dynamic[key] = value
+            self._built_in_func.dynamic[native_str(key)] = value
         return self

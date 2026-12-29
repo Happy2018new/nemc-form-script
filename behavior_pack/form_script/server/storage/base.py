@@ -10,9 +10,27 @@ import binascii
 import threading
 from ..utils import compute_md5
 from ...formal.base import Marshaler
+from ...text import native_str, utf8_bytes
 from mod.server.extraServerApi import GetLevelId, GetEngineCompFactory
 
 EMPTY_STRING = ""
+
+
+def named_entries(root, key):  # type: (dict[str, Any], str) -> dict[str, Any]
+    """
+    named_entries 从 root 中取得 key 所指示的字典，
+    并将其中用作键的名称转换为 str 类型的字符串
+
+    Args:
+        root (dict[str, Any]): 从底层存储取得的数据
+        key (str): 目标字典在 root 中的键
+
+    Returns:
+        dict[str, Any]:
+            转换名称后所得的字典。
+            如果 key 不存在，则返回一个空字典
+    """
+    return {native_str(name): value for name, value in root.get(key, {}).items()}
 
 
 class StringWithHash(Marshaler):
@@ -31,12 +49,8 @@ class StringWithHash(Marshaler):
                 给定的字符串。
                 默认值为 EMPTY_STRING
         """
-        self._data = data
-        self._md5 = (
-            compute_md5(data.encode(encoding="utf-8"))
-            if data is not EMPTY_STRING
-            else b""
-        )
+        self._data = native_str(data)
+        self._md5 = compute_md5(utf8_bytes(self._data)) if self._data else b""
 
     def string(self):  # type: () -> str
         """
@@ -83,8 +97,8 @@ class StringWithHash(Marshaler):
         Returns:
             StringWithHash: 返回 StringWithHash 本身
         """
-        self._data = data["data"]
-        self._md5 = binascii.unhexlify(data["md5"])
+        self._data = native_str(data["data"])
+        self._md5 = binascii.unhexlify(utf8_bytes(data["md5"]))
         return self
 
 

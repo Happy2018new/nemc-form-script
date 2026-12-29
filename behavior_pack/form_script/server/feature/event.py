@@ -6,10 +6,10 @@ if TYPE_CHECKING:
     from typing import Any, Callable
     from mod.server.extraServerApi import ServerSystem
 
-import json
 import threading
 from mod.server.extraServerApi import GetEngineNamespace, GetEngineSystemName
 from ..utils import filter_sentence
+from ...text import error_message, native_data, native_str, quote_string
 from ..storage.base import StringWithHash
 from ..storage.event import EventFuncData, EventStorage
 from ..executor.executor import GameCodeExecutor
@@ -37,7 +37,7 @@ class SingleEventProcesser:
         """
         self.storage = storage
         self.executor = executor
-        self.event_name = event_name
+        self.event_name = native_str(event_name)
 
     def callback(self, args=None):  # type: (dict[str, Any] | None) -> None
         """
@@ -62,6 +62,8 @@ class SingleEventProcesser:
                 return
             if args is None:
                 args = {}
+            else:
+                _ = native_data(args, in_place=True)
             if self.event_name == "ServerChatEvent":
                 message = args.get("message", "")
 
@@ -78,7 +80,7 @@ class SingleEventProcesser:
                             _ = self.executor.run_code(
                                 code=func.get_on_error(),
                                 var_maps={
-                                    "error": str(e),
+                                    "error": error_message(e),
                                     "args": manager.ref(args),
                                 },
                                 require_return=False,
@@ -87,7 +89,7 @@ class SingleEventProcesser:
                             pass
 
                     if self.event_name == "ServerChatEvent":
-                        current = args.get("message", "")
+                        current = native_str(args.get("message", ""))
                         if not isinstance(current, str):
                             args["message"] = message
                         elif current != message:
@@ -228,13 +230,15 @@ class EventFeature:
         assert self.executor.compile_cache is not None
         assert self._locker is not None
 
+        event_name = native_str(event_name)
+        func_name = native_str(func_name)
         with self.storage.get_locker():
             resp = self.storage.event_name(func_name)
             if resp is not None:
                 raise Exception(
                     "listen: Function {} is already registered under event {}".format(
-                        json.dumps(func_name, ensure_ascii=False),
-                        json.dumps(resp, ensure_ascii=False),
+                        quote_string(func_name),
+                        quote_string(resp),
                     )
                 )
 
@@ -276,9 +280,7 @@ class EventFeature:
             event_name = self.storage.event_name(func_name)
             if event_name is None:
                 raise Exception(
-                    "destroy: Function {} not found".format(
-                        json.dumps(func_name, ensure_ascii=False)
-                    )
+                    "destroy: Function {} not found".format(quote_string(func_name))
                 )
 
             if self.storage.remove_func(func_name):
@@ -320,4 +322,4 @@ class EventFeature:
             all_index = self.storage.all_index()
             if len(event_name) == 0:
                 return all_index
-            return all_index.get(event_name, set())
+            return all_index.get(native_str(event_name), set())

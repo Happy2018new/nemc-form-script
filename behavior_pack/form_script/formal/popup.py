@@ -6,6 +6,7 @@ if TYPE_CHECKING:
     from typing import Any
 
 from .base import BaseForm
+from ..text import native_str
 
 
 class PopupForm(BaseForm):
@@ -76,10 +77,10 @@ class PopupForm(BaseForm):
         if not isinstance(data, dict):
             return self
 
-        title = data.get("title", "")
-        content = data.get("content", "")
-        button1 = data.get("button1", "")
-        button2 = data.get("button2", "")
+        title = native_str(data.get("title", ""))
+        content = native_str(data.get("content", ""))
+        button1 = native_str(data.get("button1", ""))
+        button2 = native_str(data.get("button2", ""))
 
         if isinstance(title, str):
             self.title = title
